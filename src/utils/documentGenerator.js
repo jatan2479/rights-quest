@@ -19,11 +19,11 @@ export const INDIAN_JURISDICTIONS = [
 ];
 
 export function generateJurisdictionDocuments({
-  categoryTitle = 'Campus Bullying / Misconduct',
+  categoryTitle = 'Citizen Grievance & Rights Assessment',
   incidentText = '',
   jurisdiction = INDIAN_JURISDICTIONS[0],
   complainantName = '[Aggrieved Citizen / Complainant]',
-  statutes = ['Constitution Article 21', 'BNSS Section 173 (Zero FIR)', 'UGC Reg. 2009 (Reg 7)']
+  statutes = ['Constitution Article 21', 'BNSS Section 173 (Zero FIR)', 'BNS Section 351 (Criminal Intimidation)']
 }) {
   const currentDate = new Date().toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -31,6 +31,12 @@ export function generateJurisdictionDocuments({
     year: 'numeric'
   });
   const refCode = `RQ-${jurisdiction.city.substring(0, 3).toUpperCase()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+
+  // Filter statutes cleanly
+  const nonArticleStatutes = statutes.filter(s => !s.toLowerCase().includes('article'));
+  const fallbackStatutes = nonArticleStatutes.length > 0
+    ? nonArticleStatutes.join(', ')
+    : 'BNS 2023 Penal Sections & State Public Safeguards';
 
   // Document 1: Formal Complaint / Zero FIR Application
   const complaintDraft = `FORMAL GRIEVANCE & ZERO FIR APPLICATION UNDER BNSS SECTION 173
@@ -54,10 +60,10 @@ ${incidentText ? incidentText : `The complainant was subjected to unlawful haras
 2. APPLICABLE STATUTORY CITATIONS & LEGAL SAFEGUARDS:
 - Fundamental Rights: ${statutes.filter(s => s.toLowerCase().includes('article')).join(', ') || 'Article 21 & Article 14 of the Constitution of India'}.
 - Statutory Criminal Law: Section 173 BNSS 2023 (Mandatory registration of Zero FIR regardless of territorial jurisdiction).
-- Relevant Regulatory Directives: ${statutes.filter(s => !s.toLowerCase().includes('article')).join(', ') || 'UGC Anti-Ragging Regulations 2009 / Service Rules'}.
+- Relevant Penal & Regulatory Directives: ${fallbackStatutes}.
 
 3. RELIEFS & ORDERS PRAYED FOR:
-a) Immediate registration of a Zero FIR / Formal Institutional Inquiry in compliance with Section 173 BNSS and Supreme Court directives.
+a) Immediate registration of a Zero FIR / Formal Inquiry in compliance with Section 173 BNSS and Supreme Court directives.
 b) Provision of a certified copy of the registered complaint with GD / Diary Entry Number free of cost.
 c) Immediate interim protective orders to guarantee personal safety and freedom from witness intimidation.
 
@@ -85,8 +91,8 @@ ${jurisdiction.city}, ${jurisdiction.state}, India.
 PARTICULARS OF INFORMATION SOUGHT:
 1. Please provide certified daily progress report / file movement register entries of the grievance submitted on ${currentDate} regarding ${categoryTitle}.
 2. Please provide the names, designations, and official contact details of the officers who processed or are presently holding the said file.
-3. If no action or FIR registration has been initiated within the statutory timeframe (24 hours under UGC norms / 30 days under citizen charters), please state the recorded reasons as per official records.
-4. Please furnish certified copies of all preliminary inquiry notes, memos, or communications dispatched to the accused parties.
+3. If no action or FIR registration has been initiated within statutory timelines (immediate Zero FIR / 30 days under citizen charters), please state the recorded reasons as per official records.
+4. Please furnish certified copies of all preliminary inquiry notes, memos, or communications dispatched to the concerned parties.
 
 STATUTORY NOTICE UNDER SECTION 7(1) & SECTION 20:
 As per Section 7(1) of the RTI Act 2005, this information is to be provided within 30 days. Note that Section 20 stipulates a personal financial penalty of ₹250 per day (up to ₹25,000) on the Public Information Officer for willful default or unwarranted delay.

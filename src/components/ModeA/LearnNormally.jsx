@@ -127,7 +127,13 @@ const ALL_ISSUES_LIST = [
   }
 ];
 
-export default function LearnNormally({ selectedCategory = null, customDescription = '', onSwitchToQuest, onBackToCategories }) {
+export default function LearnNormally({
+  selectedCategory = null,
+  customDescription = '',
+  initialAnalysis = null,
+  onSwitchToQuest,
+  onBackToCategories
+}) {
   // If selectedCategory is provided, start in detail view; otherwise start in list view
   const [activeCategory, setActiveCategory] = useState(selectedCategory || null);
 
@@ -147,7 +153,13 @@ export default function LearnNormally({ selectedCategory = null, customDescripti
   const [customText, setCustomText] = useState(customDescription || '');
   const [piiStatus, setPiiStatus] = useState({ hasRedacted: false, totalRedacted: 0 });
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [asyncAnalysis, setAsyncAnalysis] = useState(null);
+  const [asyncAnalysis, setAsyncAnalysis] = useState(initialAnalysis || null);
+
+  useEffect(() => {
+    if (initialAnalysis) {
+      setAsyncAnalysis(initialAnalysis);
+    }
+  }, [initialAnalysis]);
 
   // Legal Verification Drawer
   const [activeCitationId, setActiveCitationId] = useState(null);
@@ -210,12 +222,16 @@ export default function LearnNormally({ selectedCategory = null, customDescripti
           ]
         : [];
 
-  const { refCode, complaintDraft, rtiDraft } = generateJurisdictionDocuments({
+  const localDocs = generateJurisdictionDocuments({
     categoryTitle: dynamicAnalysis?.customTitle || (isCustomIssue ? 'Citizen Grievance & Rights Assessment' : (activeCategory?.title || 'Citizen Grievance')),
     incidentText: effectiveIncidentText,
     jurisdiction: selectedJurisdiction,
     statutes: effectiveStatutes
   });
+
+  const refCode = localDocs.refCode;
+  const complaintDraft = dynamicAnalysis?.complaintDraft || localDocs.complaintDraft;
+  const rtiDraft = dynamicAnalysis?.rtiDraft || localDocs.rtiDraft;
 
   const handleCopy = (text, docType) => {
     navigator.clipboard.writeText(text);

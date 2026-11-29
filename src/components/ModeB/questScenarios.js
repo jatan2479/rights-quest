@@ -1587,80 +1587,115 @@ export const QUEST_PRESETS = {
   }
 };
 
-import { analyzeSituation } from '../../utils/situationAnalyzer';
+import { analyzeSituation, generateLocalTailoredAssessment } from '../../utils/situationAnalyzer';
 
 /**
  * Resolve ANY typed Homepage input or category ID into a fully playable 5-stage Quest scenario!
  */
-export function resolveDynamicScenario({ selectedCategory, customDescription = '' }) {
+export function resolveDynamicScenario({ selectedCategory, customDescription = '', initialAnalysis = null }) {
   const cleanDesc = (customDescription || '').trim();
 
-  // Use the comprehensive situation analyzer
-  const analysis = analyzeSituation(cleanDesc, selectedCategory);
+  // Use initialAnalysis if already resolved via Bedrock/API, otherwise analyze
+  let analysis = initialAnalysis;
+  if (!analysis) {
+    if (cleanDesc.length > 5) {
+      analysis = generateLocalTailoredAssessment(cleanDesc);
+    } else {
+      analysis = analyzeSituation(cleanDesc, selectedCategory);
+    }
+  }
 
   // Map analyzed domain to best matching playable preset
-  let matchedKey = 'college_ragging';
-  if (analysis.id === 'sexual_assault_harassment' || analysis.id === 'police_misconduct') {
+  let matchedKey = 'govt_misconduct'; // Default to civil / govt desk rather than college ragging!
+  if (analysis?.id === 'theft_property') {
     matchedKey = 'police_misconduct';
-  } else if (analysis.id === 'academic_misconduct' || analysis.id === 'college_staff_misuse') {
+  } else if (analysis?.id === 'residential_harassment') {
+    matchedKey = 'police_misconduct';
+  } else if (analysis?.id === 'pet_theft_cruelty') {
+    matchedKey = 'police_misconduct';
+  } else if (analysis?.id === 'sexual_assault_harassment' || analysis?.id === 'police_misconduct') {
+    matchedKey = 'police_misconduct';
+  } else if (analysis?.id === 'academic_misconduct' || analysis?.id === 'college_staff_misuse') {
     matchedKey = 'college_staff_misuse';
-  } else if (analysis.id === 'govt_misconduct' || analysis.id === 'general_civic_grievance') {
+  } else if (analysis?.id === 'govt_misconduct' || analysis?.id === 'general_civic_grievance' || analysis?.id === 'general_harassment_grievance') {
     matchedKey = 'govt_misconduct';
-  } else if (analysis.id === 'workplace_wage_disputes' || analysis.id === 'workplace_bullying') {
+  } else if (analysis?.id === 'workplace_wage_disputes' || analysis?.id === 'workplace_bullying') {
     matchedKey = 'workplace_bullying';
-  } else if (analysis.id === 'cybercrime_extortion' || analysis.id === 'threats_intimidation') {
+  } else if (analysis?.id === 'cybercrime_extortion' || analysis?.id === 'threats_intimidation') {
     matchedKey = 'threats_intimidation';
-  } else if (analysis.id === 'discrimination_equality' || analysis.id === 'discrimination') {
+  } else if (analysis?.id === 'discrimination_equality' || analysis?.id === 'discrimination') {
     matchedKey = 'police_misconduct';
-  } else if (analysis.id === 'college_ragging') {
+  } else if (analysis?.id === 'college_ragging' || selectedCategory?.id === 'college_ragging') {
     matchedKey = 'college_ragging';
-  } else if (QUEST_PRESETS[analysis.id]) {
+  } else if (analysis?.id && QUEST_PRESETS[analysis.id]) {
     matchedKey = analysis.id;
   }
 
   // Deep clone preset cleanly
-  const basePreset = QUEST_PRESETS[matchedKey] || QUEST_PRESETS.college_ragging;
+  const basePreset = QUEST_PRESETS[matchedKey] || QUEST_PRESETS.govt_misconduct;
   const scenario = JSON.parse(JSON.stringify(basePreset));
 
   // Dynamically tailor the scenario to user's exact analyzed domain
-  if (analysis.questConfig) {
+  if (analysis?.questConfig) {
     const q = analysis.questConfig;
-    if (analysis.id === 'sexual_assault_harassment') {
-      scenario.title = q.title;
-      scenario.subtitle = q.subtitle;
-      scenario.protagonist = q.protagonist;
-      scenario.antagonist = q.antagonist;
-      scenario.statutesSummary = q.statutesSummary;
-      if (q.stage1Clues) {
-        scenario.stage1.hotspots = q.stage1Clues;
-      }
+    scenario.title = q.title || scenario.title;
+    scenario.subtitle = q.subtitle || scenario.subtitle;
+    if (q.protagonist) scenario.protagonist = q.protagonist;
+    if (q.antagonist) scenario.antagonist = q.antagonist;
+    if (q.statutesSummary) scenario.statutesSummary = q.statutesSummary;
+    if (q.environment) scenario.environment = q.environment;
+    if (q.stage1Clues) {
+      scenario.stage1.hotspots = q.stage1Clues;
+    }
+
+    if (analysis.id === 'residential_harassment') {
       scenario.stage1.introLines[0] = {
         speaker: 'antagonist',
         name: q.antagonist.name,
         role: q.antagonist.role,
         mood: 'stern',
-        text: '"This area falls under Sector 4 police jurisdiction, not ours. Go to that station or file an informal apology letter. We cannot register an FIR here tonight."'
+        text: '"This is private society premises. You cannot enter with your guests or vehicles without our clearance, and complaints to police will be ignored as civil matters."'
       };
       scenario.stage2.rounds[0].claimSpeaker = q.antagonist.name;
-      scenario.stage2.rounds[0].claimText = '"Without an eye-witness from the scene, this complaint cannot be registered under criminal law. Return tomorrow during day shift!"';
+      scenario.stage2.rounds[0].claimText = '"Security staff cannot be charged with criminal offenses for managing entry gates or confronting residents!"';
       scenario.stage2.rounds[0].options[0] = {
-        label: 'BNSS Section 173 — Mandatory Zero FIR & Immediate Recording',
+        label: 'BNS 2023 Section 351 & 126 — Criminal Intimidation & Restraint',
         isCorrect: true,
         citationId: 'bnss-173',
-        rebuttal: 'SHIELD UP! Under Section 173 BNSS 2023, the police station MUST register a Zero FIR immediately for cognizable offenses and woman officer mandate—delay is a criminal offense under Section 199 BNS!'
+        rebuttal: 'SHIELD UP! BNS Section 351 (Criminal Intimidation) and Section 126 (Wrongful Restraint) apply universally to any person—private guards have zero statutory immunity to intimidate or block residents!'
       };
-    } else if (analysis.id === 'discrimination_equality') {
-      scenario.title = q.title;
-      scenario.subtitle = q.subtitle;
-      scenario.protagonist = q.protagonist;
-      scenario.statutesSummary = q.statutesSummary;
-      if (q.stage1Clues) {
-        scenario.stage1.hotspots = q.stage1Clues;
-      }
-    } else if (analysis.id === 'cybercrime_extortion' && matchedKey === 'threats_intimidation') {
-      scenario.title = q.title;
-      scenario.subtitle = q.subtitle;
-      scenario.statutesSummary = q.statutesSummary;
+    } else if (analysis.id === 'pet_theft_cruelty' || analysis.id === 'theft_property') {
+      scenario.stage1.introLines[0] = {
+        speaker: 'antagonist',
+        name: 'Sub-Inspector Tiwari',
+        role: 'Duty Desk Officer',
+        mood: 'stern',
+        text: '"We do not register FIRs for lost or stolen articles unless you bring proof of who took it. File an online lost slip and go home."'
+      };
+      scenario.stage2.rounds[0].claimSpeaker = 'Sub-Inspector Tiwari';
+      scenario.stage2.rounds[0].claimText = '"Theft requires eye-witnesses at the exact crime spot before a station diary entry can be logged!"';
+      scenario.stage2.rounds[0].options[0] = {
+        label: 'BNSS Section 173 — Mandatory Zero FIR for Cognizable Offenses',
+        isCorrect: true,
+        citationId: 'bnss-173',
+        rebuttal: 'SHIELD UP! Under Section 173 BNSS 2023, theft is a cognizable offense—the duty officer MUST register an immediate FIR and cannot deflect with lost property slips!'
+      };
+    } else if (analysis.id === 'sexual_assault_harassment') {
+      scenario.stage1.introLines[0] = {
+        speaker: 'antagonist',
+        name: q.antagonist.name,
+        role: q.antagonist.role,
+        mood: 'stern',
+        text: '"This incident falls under another police jurisdiction. Go to that station or resolve it mutually—we cannot register an FIR here tonight."'
+      };
+      scenario.stage2.rounds[0].claimSpeaker = q.antagonist.name;
+      scenario.stage2.rounds[0].claimText = '"Without an eyewitness from the spot, no criminal complaint can be registered under law!"';
+      scenario.stage2.rounds[0].options[0] = {
+        label: 'BNSS Section 173 — Mandatory Zero FIR & Woman Officer Mandate',
+        isCorrect: true,
+        citationId: 'bnss-173',
+        rebuttal: 'SHIELD UP! Under Section 173 BNSS 2023, the police station MUST register a Zero FIR immediately—refusal by a public servant is a criminal offense under Section 199 BNS!'
+      };
     }
   }
 

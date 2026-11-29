@@ -1435,6 +1435,198 @@ export function analyzeSituation(inputText = '', selectedCategory = null) {
 }
 
 /**
+ * Dynamic Multi-Topic Fallback Generator
+ * Generates an individualized legal assessment matching user text when Bedrock is offline.
+ * NEVER mentions college bullying or ragging for non-college incidents!
+ */
+export function generateLocalTailoredAssessment(cleanText, state = 'Maharashtra') {
+  const textLower = cleanText.toLowerCase();
+
+  // Watchman / Security Guard / Residential Harassment
+  if (textLower.includes('watchman') || textLower.includes('guard') || textLower.includes('security') || textLower.includes('building') || textLower.includes('society') || textLower.includes('apartment') || textLower.includes('neighbor') || textLower.includes('neighbour') || textLower.includes('flat')) {
+    return {
+      id: 'residential_harassment',
+      domain: 'general_civic_grievance',
+      domainName: 'Residential Harassment & Criminal Intimidation',
+      title: 'Residential Harassment & Criminal Intimidation by Security / Staff',
+      badge: 'BNS Sec. 351, 126 & BNSS Sec. 173',
+      summary: `Legal protections regarding residential harassment, wrongful restraint, and criminal intimidation occurring within housing premises in ${state}. Guards, staff, and managing committees are strictly bound by criminal law and cannot abuse authority.`,
+      customTitle: 'Residential Harassment & Criminal Intimidation by Security / Staff',
+      customSummary: `Grounded Indian legal analysis matching your factual incident: "${cleanText.slice(0, 160)}${cleanText.length > 160 ? '...' : ''}". Identifies your constitutional right to safe dwelling, applicable BNS criminal sections, competent policing and housing authorities, and admissible evidence checklist.`,
+      constitutionalProtections: [
+        { id: 'art-21', title: 'Article 21 — Right to Life, Peaceful Dwelling & Personal Liberty', type: 'Fundamental Right', explanation: 'Guarantees freedom from harassment, intimidation, stalking, or unlawful restraint inside or around one\'s residence.' },
+        { id: 'art-14', title: 'Article 14 — Equality and Protection Against Arbitrary Power', type: 'Fundamental Right', explanation: 'Prohibits arbitrary coercion, bias, or abuse of position by private housing staff or managing committees.' }
+      ],
+      constitutionalRights: [
+        { id: 'art-21', title: 'Article 21 — Right to Life, Peaceful Dwelling & Personal Liberty', type: 'Fundamental Right', explanation: 'Guarantees freedom from harassment, intimidation, stalking, or unlawful restraint inside or around one\'s residence.' },
+        { id: 'art-14', title: 'Article 14 — Equality and Protection Against Arbitrary Power', type: 'Fundamental Right', explanation: 'Prohibits arbitrary coercion, bias, or abuse of position by private housing staff or managing committees.' }
+      ],
+      violatedStatutes: [
+        { id: 'bns-351', title: 'BNS 2023 Section 351 (Criminal Intimidation)', type: 'Criminal Law', explanation: 'Threatening any person with injury to their person, reputation, or property is punishable with imprisonment up to 2 years.' },
+        { id: 'bns-126', title: 'BNS 2023 Section 126 (Wrongful Restraint)', type: 'Criminal Law', explanation: 'Obstructing any person from proceeding in any direction they have a right to proceed (e.g. blocking society gates or lifts).' },
+        { id: 'bns-78', title: 'BNS 2023 Section 78 & 79 (Stalking & Word/Gesture Outraging Modesty)', type: 'Special Criminal Law', explanation: 'Covers predatory surveillance, inappropriate remarks, or lewd gestures towards residents.' },
+        { id: 'bnss-173', title: 'BNSS 2023 Section 173 (Mandatory Zero FIR)', type: 'Criminal Procedure', explanation: 'Police cannot refuse an FIR or dismiss residential threats as a "private dispute".' }
+      ],
+      statutoryViolations: [
+        { id: 'bns-351', title: 'BNS 2023 Section 351 (Criminal Intimidation)', type: 'Criminal Law', explanation: 'Threatening any person with injury to their person, reputation, or property is punishable with imprisonment up to 2 years.' },
+        { id: 'bns-126', title: 'BNS 2023 Section 126 (Wrongful Restraint)', type: 'Criminal Law', explanation: 'Obstructing any person from proceeding in any direction they have a right to proceed (e.g. blocking society gates or lifts).' },
+        { id: 'bns-78', title: 'BNS 2023 Section 78 & 79 (Stalking & Word/Gesture Outraging Modesty)', type: 'Special Criminal Law', explanation: 'Covers predatory surveillance, inappropriate remarks, or lewd gestures towards residents.' },
+        { id: 'bnss-173', title: 'BNSS 2023 Section 173 (Mandatory Zero FIR)', type: 'Criminal Procedure', explanation: 'Police cannot refuse an FIR or dismiss residential threats as a "private dispute".' }
+      ],
+      authorities: [
+        { name: `Station House Officer (Local Police Station, ${state})`, role: 'Law Enforcement', action: 'Submit formal complaint under BNS Sec. 351 & 126 for FIR or immediate police intervention.' },
+        { name: 'Housing Society Managing Committee / Chairman', role: 'Internal Housing Authority', action: 'Serve written grievance demanding immediate removal/suspension of security personnel and preservation of society DVR.' },
+        { name: 'Women Helpline 181 / National Emergency 112', role: '24x7 Emergency Assistance', action: 'Call 112 for immediate police patrol dispatch if feeling unsafe or threatened.' },
+        { name: 'Registrar of Co-operative Housing Societies', role: 'Regulatory Oversight', action: 'Escalate if the society committee protects errant staff or refuses to act.' }
+      ],
+      evidenceChecklist: [
+        'Request written preservation of building / gate CCTV footage before 7–15 day DVR loop overwrites.',
+        'Record date, exact timestamp, and gate/wing location of every encounter or threatening interaction.',
+        'Keep unedited audio or video recordings made on your smartphone documenting abusive conduct.',
+        'Collect statements or contact details of neighboring residents or domestic staff who witnessed the conduct.',
+        'Copy of formal written complaint served to the Society Managing Committee with delivery acknowledgment.'
+      ],
+      helplines: [
+        { name: 'National Emergency Response (Police)', number: '112', highlight: 'crimson' },
+        { name: 'Women Helpline (Domestic & Public Violence)', number: '181 / 1091', highlight: 'crimson' },
+        { name: 'NALSA Free Legal Aid Hotline', number: '15100', highlight: 'navy' }
+      ],
+      questConfig: {
+        id: 'residential_harassment',
+        shortLabel: 'Residential Harassment',
+        title: 'Building Entrance: Watchman Harassment & Intimidation',
+        subtitle: `Residential Gate & Police Desk • BNS Sec. 351 / BNSS Sec. 173 • ${state}`,
+        environment: 'police',
+        protagonist: { name: 'Resident / Complainant', role: 'Apartment Resident', variant: 'citizen_female' },
+        antagonist: { name: 'Security Guard / Defaulting Staff', role: 'Building Watchman', variant: 'police_officer' },
+        statutesSummary: ['BNS Sec. 351 (Criminal Intimidation)', 'BNS Sec. 126 (Wrongful Restraint)', 'BNSS Sec. 173 (Zero FIR)', 'Article 21 (Dignity)']
+      },
+      source: 'local-dynamic-generator',
+      userText: cleanText
+    };
+  }
+
+  // Dog / Pet Theft / Animal Cruelty / Stolen Pets
+  if (textLower.includes('dog') || textLower.includes('cat') || textLower.includes('pet') || textLower.includes('puppy') || textLower.includes('animal')) {
+    return {
+      id: 'pet_theft_cruelty',
+      domain: 'theft_property',
+      domainName: 'Pet Theft, Abduction & Animal Protection',
+      title: 'Pet Theft, Abduction & Animal Welfare Protections',
+      badge: 'BNS Sec. 303, 325 & Prevention of Cruelty to Animals Act',
+      summary: `Pets are legally recognized under Indian law. Stealing, poisoning, or unlawfully abducting a companion animal constitutes cognizable theft under BNS 2023 Section 303, animal maiming under Section 325, and offenses under the Prevention of Cruelty to Animals Act 1960.`,
+      customTitle: 'Pet Theft, Abduction & Animal Welfare Protections',
+      customSummary: `Grounded Indian legal analysis matching your factual incident: "${cleanText.slice(0, 160)}${cleanText.length > 160 ? '...' : ''}". Identifies your criminal protections under BNS 303 & 325, mandatory FIR duties under BNSS 173, and actionable evidence checklist.`,
+      constitutionalProtections: [
+        { id: 'art-21', title: 'Article 21 — Right to Property Security & Emotional Well-being', type: 'Fundamental Right', explanation: 'Supreme Court jurisprudence protects companion animal guardianship and emotional integrity under Article 21.' },
+        { id: 'art-51a', title: 'Article 51A(g) — Constitutional Duty of Compassion for Living Creatures', type: 'Fundamental Duty & Standard', explanation: 'Mandates every citizen and state institution to display compassion for living creatures and enforce anti-cruelty laws.' }
+      ],
+      constitutionalRights: [
+        { id: 'art-21', title: 'Article 21 — Right to Property Security & Emotional Well-being', type: 'Fundamental Right', explanation: 'Supreme Court jurisprudence protects companion animal guardianship and emotional integrity under Article 21.' }
+      ],
+      violatedStatutes: [
+        { id: 'bns-303', title: 'BNS 2023 Section 303 (Theft & Stolen Companion Animals)', type: 'Criminal Law', explanation: 'Taking away any companion animal out of lawful possession without consent is cognizable criminal theft punishable up to 3 years.' },
+        { id: 'bns-325', title: 'BNS 2023 Section 325 (Maiming or Injuring Animals)', type: 'Criminal Law', explanation: 'Mischief by killing, poisoning, or maiming any animal is punishable with imprisonment up to 5 years.' },
+        { id: 'pca-1960', title: 'Prevention of Cruelty to Animals (PCA) Act, 1960 — Section 11', type: 'Special Animal Protection Act', explanation: 'Strict penal penalties for capturing, confining, or causing unnecessary pain or suffering to animals.' },
+        { id: 'bnss-173', title: 'BNSS 2023 Section 173 (Mandatory FIR Registration)', type: 'Criminal Procedure', explanation: 'Police cannot refuse an FIR for dog theft or downgrade it to a lost pet slip.' }
+      ],
+      statutoryViolations: [
+        { id: 'bns-303', title: 'BNS 2023 Section 303 (Theft & Stolen Companion Animals)', type: 'Criminal Law', explanation: 'Taking away any companion animal out of lawful possession without consent is cognizable criminal theft punishable up to 3 years.' },
+        { id: 'bns-325', title: 'BNS 2023 Section 325 (Maiming or Injuring Animals)', type: 'Criminal Law', explanation: 'Mischief by killing, poisoning, or maiming any animal is punishable with imprisonment up to 5 years.' },
+        { id: 'bnss-173', title: 'BNSS 2023 Section 173 (Mandatory FIR Registration)', type: 'Criminal Procedure', explanation: 'Police cannot refuse an FIR for dog theft or downgrade it to a lost pet slip.' }
+      ],
+      authorities: [
+        { name: `Jurisdictional Local Police Station (SHO, ${state})`, role: 'Law Enforcement', action: 'Lodge formal FIR under BNS Sec. 303 / 325 and BNSS Sec. 173 for tracking and recovery.' },
+        { name: 'Animal Welfare Board of India (AWBI) / Local SPCA', role: 'Statutory Animal Welfare Body', action: 'Coordinate rescue operations and alert regional shelter networks.' },
+        { name: 'Superintendent of Police (SP / DCP)', role: 'Supervisory Police Head', action: 'Petition under BNSS Sec. 173(4) if station officers refuse to lodge an FIR.' }
+      ],
+      evidenceChecklist: [
+        'Pet adoption certificate, municipal registration badge, vaccination card, or veterinary microchip records.',
+        'High-resolution photos showing distinctive markings, collar details, and coat colors.',
+        'Exact date, timestamp, and location where pet was abducted or went missing.',
+        'CCTV footage from nearby street cameras, housing society gates, or commercial shops.',
+        'Witness statements or details of any suspicious vehicle or person observed near the spot.'
+      ],
+      helplines: [
+        { name: 'National Emergency Response (Police)', number: '112', highlight: 'crimson' },
+        { name: 'Animal Welfare Helpline / PETA India', number: '98201 22602', highlight: 'saffron' },
+        { name: 'NALSA Free Legal Aid Hotline', number: '15100', highlight: 'navy' }
+      ],
+      questConfig: {
+        id: 'pet_theft_cruelty',
+        shortLabel: 'Pet Theft & Protection',
+        title: 'Duty Desk: Dog Abduction & Animal Welfare FIR',
+        subtitle: `Local Police Station • BNS Sec. 303 & 325 / BNSS Sec. 173 • ${state}`,
+        environment: 'police',
+        protagonist: { name: 'Pet Guardian / Citizen', role: 'Complainant', variant: 'citizen_male' },
+        antagonist: { name: 'Sub-Inspector Tiwari', role: 'Duty Officer Attempting Delay', variant: 'police_officer' },
+        statutesSummary: ['BNS Sec. 303 (Theft)', 'BNS Sec. 325 (Mischief to Animals)', 'BNSS Sec. 173 (Zero FIR)', 'PCA Act 1960']
+      },
+      source: 'local-dynamic-generator',
+      userText: cleanText
+    };
+  }
+
+  // General Criminal/Civil Harassment & Intimidation
+  return {
+    id: 'general_harassment_grievance',
+    domain: 'general_civic_grievance',
+    domainName: 'Criminal Intimidation & Statutory Grievance Redressal',
+    title: 'Criminal Intimidation, Harassment & Citizen Rights Protection',
+    badge: 'BNS Sec. 351, BNSS Sec. 173 & Art. 21',
+    summary: `Remedies under Bharatiya Nyaya Sanhita (BNS 2023) Section 351 (Criminal Intimidation), Section 173 BNSS (Zero FIR), and Articles 14 & 21 of the Constitution of India in ${state}.`,
+    customTitle: 'Criminal Intimidation, Harassment & Citizen Rights Protection',
+    customSummary: `Grounded Indian legal analysis matching your factual incident: "${cleanText.slice(0, 160)}${cleanText.length > 160 ? '...' : ''}". Identifies your constitutional shields, applicable criminal provisions, competent authorities, and admissible evidence checklist.`,
+    constitutionalProtections: [
+      { id: 'art-21', title: 'Article 21 — Protection of Life, Dignity & Personal Liberty', type: 'Fundamental Right', explanation: 'Guarantees freedom from coercion, illegal harassment, or threat of bodily and reputation injury.' },
+      { id: 'art-14', title: 'Article 14 — Equality and Protection Against Arbitrariness', type: 'Fundamental Right', explanation: 'Bars arbitrary administrative or private coercion and guarantees equal enforcement of criminal law.' }
+    ],
+    constitutionalRights: [
+      { id: 'art-21', title: 'Article 21 — Protection of Life, Dignity & Personal Liberty', type: 'Fundamental Right', explanation: 'Guarantees freedom from coercion, illegal harassment, or threat of bodily and reputation injury.' },
+      { id: 'art-14', title: 'Article 14 — Equality and Protection Against Arbitrariness', type: 'Fundamental Right', explanation: 'Bars arbitrary administrative or private coercion and guarantees equal enforcement of criminal law.' }
+    ],
+    violatedStatutes: [
+      { id: 'bns-351', title: 'BNS 2023 Section 351 (Criminal Intimidation)', type: 'Criminal Law', explanation: 'Threatening any person with injury to their person, reputation, or property to compel action or cause alarm.' },
+      { id: 'bnss-173', title: 'BNSS 2023 Section 173 (Mandatory Zero FIR)', type: 'Criminal Procedure', explanation: 'Every police station is legally required to record information of any cognizable crime immediately.' },
+      { id: 'rti-sec-6', title: 'Right to Information Act 2005 Section 6(1)', type: 'Transparency Statute', explanation: 'Enables citizens to inspect daily administrative progress and officer notes within 30 days.' }
+    ],
+    statutoryViolations: [
+      { id: 'bns-351', title: 'BNS 2023 Section 351 (Criminal Intimidation)', type: 'Criminal Law', explanation: 'Threatening any person with injury to their person, reputation, or property to compel action or cause alarm.' },
+      { id: 'bnss-173', title: 'BNSS 2023 Section 173 (Mandatory Zero FIR)', type: 'Criminal Procedure', explanation: 'Every police station is legally required to record information of any cognizable crime immediately.' },
+      { id: 'rti-sec-6', title: 'Right to Information Act 2005 Section 6(1)', type: 'Transparency Statute', explanation: 'Enables citizens to inspect daily administrative progress and officer notes within 30 days.' }
+    ],
+    authorities: [
+      { name: `Station House Officer (Local Police Station, ${state})`, role: 'Law Enforcement', action: 'Lodge formal complaint or Zero FIR under Section 173 BNSS with mandatory GD entry receipt.' },
+      { name: `District Legal Services Authority (DLSA, ${state})`, role: 'Free Legal Aid', action: 'Appoints pro bono advocates and legal counseling under Legal Services Authorities Act.' },
+      { name: 'Superintendent of Police (SP / DCP)', role: 'Supervisory Police Head', action: 'Submit complaint via registered post under BNSS Sec. 173(4) if station officer refuses FIR.' }
+    ],
+    evidenceChecklist: [
+      'Written chronological diary noting dates, timestamps, venues, and names of individuals involved.',
+      'Unedited smartphone audio/video recordings and exported WhatsApp chats per BSA 2023 Sec. 63.',
+      'Photographs, medical slips, or financial transaction logs directly connected to the dispute.',
+      'Names and contact numbers of supporting eyewitnesses present during the incident.',
+      'Copy of previous representations or complaints submitted with delivery acknowledgment receipts.'
+    ],
+    helplines: [
+      { name: 'National Emergency Response', number: '112', highlight: 'crimson' },
+      { name: 'NALSA Free Legal Aid Hotline', number: '15100', highlight: 'navy' }
+    ],
+    questConfig: {
+      id: 'general_harassment_grievance',
+      shortLabel: 'Harassment & Citizen Rights',
+      title: 'Duty Desk: Criminal Intimidation & Rights Defense',
+      subtitle: `Local Police Station • BNS Sec. 351 / BNSS Sec. 173 • ${state}`,
+      environment: 'police',
+      protagonist: { name: 'Complainant / Citizen', role: 'Aggrieved Citizen', variant: 'citizen_male' },
+      antagonist: { name: 'Sub-Inspector Tiwari', role: 'Duty Officer Attempting Delay', variant: 'police_officer' },
+      statutesSummary: ['BNS Sec. 351 (Criminal Intimidation)', 'BNSS Sec. 173 (Zero FIR)', 'Article 21 (Dignity)', 'BSA Sec. 63 (Proof)']
+    },
+    source: 'local-dynamic-generator',
+    userText: cleanText
+  };
+}
+
+/**
  * Live AWS Lambda + Bedrock Async Analyzer
  * Calls import.meta.env.VITE_API_URL with action: "ANALYZE_SITUATION"
  * Returns structured legal schema from Bedrock (Nova Lite),
@@ -1458,22 +1650,38 @@ export async function analyzeSituationAsync(inputText = '', state = 'Maharashtra
 
       if (response.ok) {
         const resJson = await response.json();
-        const payload = resJson.data || resJson.analysis || resJson;
-        if (payload && (payload.domain || payload.title)) {
+        const payload = resJson.data || resJson.analysis;
+        if (payload && (payload.domain || payload.title || payload.constitutionalProtections)) {
           // Normalize payload to fit UI
           const normalized = {
             id: payload.domain || 'general_civic_grievance',
+            domain: payload.domain || 'general_civic_grievance',
             domainName: payload.domain ? payload.domain.replace(/_/g, ' ').toUpperCase() : 'Legal Assessment',
             title: payload.title || 'Incident Legal Assessment',
             badge: payload.badge || 'Verified Indian Law',
             summary: payload.summary || '',
             customTitle: payload.title,
             customSummary: payload.summary,
-            constitutionalRights: payload.constitutionalRights || [],
-            statutoryViolations: payload.statutoryViolations || [],
+            constitutionalProtections: payload.constitutionalProtections || payload.constitutionalRights || [],
+            constitutionalRights: payload.constitutionalProtections || payload.constitutionalRights || [],
+            violatedStatutes: payload.violatedStatutes || payload.statutoryViolations || [],
+            statutoryViolations: payload.violatedStatutes || payload.statutoryViolations || [],
             authorities: payload.authorities || [],
             evidenceChecklist: payload.evidenceChecklist || [],
             helplines: payload.helplines || [],
+            complaintDraft: payload.complaintDraft || null,
+            rtiDraft: payload.rtiDraft || null,
+            questStages: payload.questStages || null,
+            questConfig: payload.questStages ? {
+              id: payload.domain || 'general_civic_grievance',
+              shortLabel: payload.title?.slice(0, 24) || 'Custom Legal Case',
+              title: payload.questStages.title || payload.title,
+              subtitle: payload.questStages.subtitle || `Statutory Arena • ${state}`,
+              environment: payload.questStages.environment || 'police',
+              protagonist: payload.questStages.protagonist || { name: 'Complainant', role: 'Citizen', variant: 'citizen_male' },
+              antagonist: payload.questStages.antagonist || { name: 'Respondent', role: 'Opposing Authority', variant: 'police_officer' },
+              statutesSummary: payload.questStages.statutesSummary || [payload.badge || 'Indian Law']
+            } : null,
             source: resJson.source || 'bedrock',
             userText: cleanText
           };
@@ -1485,8 +1693,13 @@ export async function analyzeSituationAsync(inputText = '', state = 'Maharashtra
     }
   }
 
-  // Offline / local fallback
-  return analyzeSituation(cleanText, selectedCategory);
+  // Offline / local dynamic generator fallback (tailored to exact text, NEVER defaulting to college bullying)
+  const localAnalysis = analyzeSituation(cleanText, selectedCategory);
+  // If generic civic grievance was matched, run our smart multi-topic generator
+  if (localAnalysis.id === 'general_civic_grievance' && cleanText.length > 5) {
+    return generateLocalTailoredAssessment(cleanText, state);
+  }
+  return localAnalysis;
 }
 
 export default analyzeSituation;

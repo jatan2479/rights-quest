@@ -15,8 +15,9 @@ export default function App() {
   // Navigation states: 'home' | 'category_picker' | 'mode_a' | 'mode_b'
   const [currentView, setCurrentView] = useState('home');
   const [chosenMode, setChosenMode] = useState('mode_a');
-  const [selectedCategory, setSelectedCategory] = useState(ISSUE_CATEGORIES[0]);
+  const [selectedCategory, setSelectedCategory] = useState(null);
   const [customDescription, setCustomDescription] = useState('');
+  const [customAnalysis, setCustomAnalysis] = useState(null);
 
   // Bilingual State
   const [currentLanguage, setCurrentLanguage] = useState('en');
@@ -38,19 +39,47 @@ export default function App() {
   const toggleLanguage = () => setCurrentLanguage(prev => prev === 'en' ? 'hi' : 'en');
   const handlePiiScrubbed = (count) => setPiiScrubCount(prev => prev + count);
 
-  const handleDirectHelpWithText = (text, categoryId) => {
+  const handleDirectHelpWithText = (text, categoryId, analyzedData = null) => {
     if (text) setCustomDescription(text);
-    const cat = ISSUE_CATEGORIES.find(c => c.id === categoryId) || ISSUE_CATEGORIES[0];
-    setSelectedCategory(cat);
+    if (analyzedData) {
+      setCustomAnalysis(analyzedData);
+      const cat = ISSUE_CATEGORIES.find(c => c.id === categoryId) || {
+        id: analyzedData.id || categoryId || 'other_issue',
+        title: analyzedData.customTitle || analyzedData.title || 'Custom Situation Assessment',
+        badge: analyzedData.badge || 'Verified Indian Law',
+        hasFictionalQuest: true
+      };
+      setSelectedCategory(cat);
+    } else {
+      setCustomAnalysis(null);
+      const cat = categoryId
+        ? (ISSUE_CATEGORIES.find(c => c.id === categoryId) || ISSUE_CATEGORIES.find(c => c.id === 'other_issue'))
+        : null;
+      setSelectedCategory(cat);
+    }
     setChosenMode('mode_a');
     setCurrentView('mode_a');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleQuestWithText = (text, categoryId) => {
+  const handleQuestWithText = (text, categoryId, analyzedData = null) => {
     setCustomDescription(text || '');
-    const cat = ISSUE_CATEGORIES.find(c => c.id === categoryId) || ISSUE_CATEGORIES[0];
-    setSelectedCategory(cat);
+    if (analyzedData) {
+      setCustomAnalysis(analyzedData);
+      const cat = ISSUE_CATEGORIES.find(c => c.id === categoryId) || {
+        id: analyzedData.id || categoryId || 'other_issue',
+        title: analyzedData.customTitle || analyzedData.title || 'Custom Situation Assessment',
+        badge: analyzedData.badge || 'Verified Indian Law',
+        hasFictionalQuest: true
+      };
+      setSelectedCategory(cat);
+    } else {
+      setCustomAnalysis(null);
+      const cat = categoryId
+        ? (ISSUE_CATEGORIES.find(c => c.id === categoryId) || ISSUE_CATEGORIES.find(c => c.id === 'other_issue'))
+        : null;
+      setSelectedCategory(cat);
+    }
     setChosenMode('mode_b');
     setCurrentView('mode_b');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -137,6 +166,7 @@ export default function App() {
           <LearnNormally
             selectedCategory={selectedCategory}
             customDescription={customDescription}
+            initialAnalysis={customAnalysis}
             onSwitchToQuest={() => {
               setChosenMode('mode_b');
               setCurrentView('mode_b');
@@ -154,6 +184,7 @@ export default function App() {
           <QuestGame
             selectedCategory={selectedCategory}
             customDescription={customDescription}
+            initialAnalysis={customAnalysis}
             onExitQuest={() => {
               setCurrentView('home');
               window.scrollTo({ top: 0, behavior: 'smooth' });

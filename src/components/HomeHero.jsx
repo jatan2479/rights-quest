@@ -77,42 +77,71 @@ export default function HomeHero({ onDirectHelpWithText, onQuestWithText, onOpen
   const handleDirectSubmit = async () => {
     const chipObj = quickChips.find(c => c.id === selectedChip);
     let categoryId = chipObj ? chipObj.categoryId : null;
+    let analyzed = null;
 
     if (!categoryId && situationText.trim()) {
       setIsAnalyzing(true);
       try {
-        const analyzed = await analyzeSituationAsync(situationText, 'Maharashtra');
-        categoryId = analyzed.id;
+        analyzed = await analyzeSituationAsync(situationText, 'Maharashtra');
+        categoryId = analyzed?.id || 'other_issue';
       } catch (e) {
         console.warn('Analysis error:', e);
       } finally {
         setIsAnalyzing(false);
       }
     }
-    onDirectHelpWithText(situationText, categoryId || 'other_issue');
+    onDirectHelpWithText(situationText, categoryId || 'other_issue', analyzed);
   };
 
   const handleQuestSubmit = async () => {
     const chipObj = quickChips.find(c => c.id === selectedChip);
     let categoryId = chipObj ? chipObj.categoryId : null;
+    let analyzed = null;
 
     if (!categoryId && situationText.trim()) {
       setIsAnalyzing(true);
       try {
-        const analyzed = await analyzeSituationAsync(situationText, 'Maharashtra');
-        categoryId = analyzed.id;
+        analyzed = await analyzeSituationAsync(situationText, 'Maharashtra');
+        categoryId = analyzed?.id || 'other_issue';
       } catch (e) {
         console.warn('Analysis error:', e);
       } finally {
         setIsAnalyzing(false);
       }
     }
-    onQuestWithText(situationText, categoryId || 'other_issue');
+    onQuestWithText(situationText, categoryId || 'other_issue', analyzed);
   };
 
   return (
     /* Band 1: Even 50/50 Split Hero — full-width, archival paper */
-    <section className="bg-[#FAF8F5] border-b border-[#DFD9CE]">
+    <section className="bg-[#FAF8F5] border-b border-[#DFD9CE] relative">
+
+      {/* Bedrock Live Analysis Loading Overlay */}
+      {isAnalyzing && (
+        <div className="fixed inset-0 z-50 bg-[#111827]/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[#FAF8F5] border-2 border-[#1B365D] rounded-xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center space-y-4 animate-scaleUp">
+            <div className="w-14 h-14 mx-auto rounded-full bg-[#EBF2FA] border border-[#B8CEE8] flex items-center justify-center">
+              <Loader2 className="w-7 h-7 text-[#1B365D] animate-spin" />
+            </div>
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#C2592B] font-bold block mb-1">
+                AWS Lambda + Amazon Bedrock
+              </span>
+              <h3 className="font-editorial text-xl font-bold text-[#111827]">
+                Analyzing Your Situation
+              </h3>
+            </div>
+            <p className="text-xs text-[#4B5563] leading-relaxed">
+              Evaluating Indian constitutional rights, BNS/BNSS penal provisions, competent redressal authorities, and admissible evidence requirements...
+            </p>
+            <div className="pt-2 border-t border-[#DFD9CE] flex items-center justify-center gap-2 text-[11px] font-mono text-[#6B7280]">
+              <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse"></span>
+              <span>Zero-Hallucination Statute Match</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-10 lg:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
 

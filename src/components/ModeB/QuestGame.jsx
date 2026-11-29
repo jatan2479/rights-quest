@@ -33,6 +33,7 @@ import {
 export default function QuestGame({
   selectedCategory,
   customDescription = '',
+  initialAnalysis = null,
   onExitQuest,
   onSwitchToModeA
 }) {
@@ -42,7 +43,7 @@ export default function QuestGame({
 
   const scenario = manualPresetId
     ? QUEST_PRESETS[manualPresetId]
-    : resolveDynamicScenario({ selectedCategory, customDescription });
+    : resolveDynamicScenario({ selectedCategory, customDescription, initialAnalysis });
 
   const [currentStage, setCurrentStage] = useState(1);
   const [caseStrength, setCaseStrength] = useState(25);
