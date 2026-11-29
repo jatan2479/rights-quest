@@ -1,0 +1,206 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #FAF8F5;
+    color: #111827;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: 'Libre Baskerville', Georgia, serif;
+  }
+}
+
+/* Custom Scrollbar for Civic Paper Theme */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF8F5;
+}
+::-webkit-scrollbar-thumb {
+  background: #D5CEC3;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1B365D;
+}
+
+/* Civic Paper Cards and Panels */
+.civic-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2DDD5;
+  box-shadow: 0 1px 3px 0 rgba(17, 24, 39, 0.04);
+  transition: all 0.2s ease-in-out;
+}
+
+.civic-card-interactive {
+  background-color: #FFFFFF;
+  border: 1px solid #E2DDD5;
+  box-shadow: 0 1px 3px 0 rgba(17, 24, 39, 0.04);
+  transition: all 0.2s ease-in-out;
+}
+
+.civic-card-interactive:hover {
+  border-color: #1B365D;
+  box-shadow: 0 4px 12px 0 rgba(27, 54, 93, 0.08);
+  transform: translateY(-1px);
+}
+
+/* ── Editorial Micro-interactions ── */
+
+/* Smooth fade-and-slide for right-panel category switches */
+@keyframes panelFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-enter {
+  animation: panelFadeSlide 0.25s ease-out forwards;
+}
+
+/* Smooth drawer slide-in for Legal Citation Drawer */
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Underline grow on hover for text-links */
+.link-editorial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #1B365D;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-bottom: 2px solid #1B365D;
+  padding-bottom: 1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.link-editorial:hover {
+  color: #C2592B;
+  border-color: #C2592B;
+}
+
+/* Scenario index row hover — text reveal */
+.scenario-row-law {
+  display: block;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.2s ease, opacity 0.2s ease;
+}
+
+.scenario-row:hover .scenario-row-law {
+  max-height: 2rem;
+  opacity: 1;
+}
+
+/* Statute strip separator */
+.statute-sep {
+  display: inline-block;
+  width: 1px;
+  height: 2.5rem;
+  background-color: #2A4D7A;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+/* Stepper progress dot transition */
+.stepper-dot {
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* PII badge fade-in */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+/* Clean split-pane sidebar active indicator */
+.sidebar-active-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: #1B365D;
+  transition: transform 0.2s ease;
+}
+
+/* Subtle Parchment Texture */
+.parchment-pattern {
+  background-color: #FAF8F5;
+  background-image: radial-gradient(#E2DDD5 0.75px, transparent 0.75px);
+  background-size: 20px 20px;
+}
+
+/* Clean Animations for Story Stages (Warm, Subtle, Respects Accessibility) */
+@keyframes softPulse {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+.animate-soft-pulse {
+  animation: softPulse 3s ease-in-out infinite;
+}
+
+@keyframes gentleDrift {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+.animate-gentle-drift {
+  animation: gentleDrift 4s ease-in-out infinite;
+}
+
+@keyframes drawPath {
+  0% { stroke-dashoffset: 1000; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.animate-draw-path {
+  stroke-dasharray: 1000;
+  animation: drawPath 3.5s ease-out forwards;
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: initial !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
