@@ -1,28 +1,13 @@
-/**
- * AWS LAMBDA BACKEND HANDLER (Campus to Cloud - AWS Hackathon)
- * -----------------------------------------------------------------
- * Serverless backend supporting:
- * 1. action: "ANALYZE_SITUATION" -> Analyzes PII-scrubbed citizen situations
- *    using Amazon Bedrock (Nova Lite "apac.amazon.nova-lite-v1:0" / "amazon.nova-lite-v1:0" in ap-south-1)
- *    strictly returning JSON with:
- *    { ok: true, data: { title, summary, constitutionalProtections, violatedStatutes, authorities, evidenceChecklist, complaintDraft, rtiDraft, questStages }, source: "bedrock" }.
- * 2. action: "SAVE_PROGRESS" -> Saves anonymous progress to DynamoDB.
- * 3. action: "GET_PROGRESS" -> Retrieves anonymous progress from DynamoDB.
- * 4. action: "GENERATE_COMPLAINT" -> Formats customized complaint templates.
- */
-
-// Amazon Bedrock Client (dynamically imported when available in AWS Lambda runtime)
-let BedrockRuntimeClient, ConverseCommand, InvokeModelCommand;
+let BedrockRuntimeClient, ConverseCommand;
 try {
   const bedrockPkg = await import("@aws-sdk/client-bedrock-runtime");
   BedrockRuntimeClient = bedrockPkg.BedrockRuntimeClient;
   ConverseCommand = bedrockPkg.ConverseCommand;
-  InvokeModelCommand = bedrockPkg.InvokeModelCommand;
 } catch (e) {
-  console.warn("[Bedrock Module Import Notice]:", e.message);
+  console.warn("[Bedrock Import Notice]:", e.message);
 }
 
-const REGION = process.env.AWS_REGION || "ap-south-1"; // Mumbai region
+const REGION = process.env.AWS_REGION || "ap-south-1";
 
 export const handler = async (event) => {
   const headers = {
@@ -43,178 +28,117 @@ export const handler = async (event) => {
     body = {};
   }
 
-  const action = body.action || (event.pathParameters ? event.pathParameters.action : "HEALTH_CHECK");
+  const action = body.action || "HEALTH_CHECK";
 
-  switch (action) {
-    case "ANALYZE_SITUATION": {
-      const situation = (body.situation || body.situationText || "").trim();
-      const state = body.state || "Maharashtra";
+  if (action === "ANALYZE_SITUATION") {
+    const situation = (body.situation || body.situationText || "").trim();
+    const state = body.state || "Maharashtra";
 
-      if (!situation) {
-        return {
-          statusCode: 200,
-          headers,
-          body: JSON.stringify({ ok: false, error: "Empty situation text provided." })
-        };
-      }
+    if (!situation) {
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: false, error: "Empty situation" }) };
+    }
 
-      // 1. Live Amazon Bedrock via ConverseCommand in ap-south-1
-      if (BedrockRuntimeClient && ConverseCommand) {
-        try {
-          const client = new BedrockRuntimeClient({ region: REGION });
-          const systemPrompt = `You are Rights Quest's expert Indian constitutional and statutory legal advisor.
-The user will describe a real-world incident that occurred in ${state}, India.
-Analyze this incident strictly under verified Indian statutes:
+    if (BedrockRuntimeClient && ConverseCommand) {
+      const client = new BedrockRuntimeClient({ region: REGION });
+      const systemPrompt = `You are Rights Quest's expert Indian constitutional and statutory legal advisor.
+Analyze the user's real-world incident in ${state}, India strictly under verified Indian laws:
 - Bharatiya Nyaya Sanhita, 2023 (BNS 2023)
 - Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS 2023)
 - Bharatiya Sakshya Adhiniyam, 2023 (BSA 2023)
 - Constitution of India
-- Special Acts (POSH Act 2013, IT Act 2000, Consumer Protection Act 2019, etc.)
+- Special Acts (Protection of Women from Domestic Violence Act 2005, POSH Act 2013, IT Act 2000, Consumer Protection Act 2019, Prevention of Cruelty to Animals Act 1960, etc.)
 
-CRITICAL GROUNDING RULES:
-1. NEVER mention college bullying, student ragging, campus rules, or hostel authorities UNLESS the user's text specifically describes a college, university, student, or hostel situation.
-2. If the user describes residential harassment by building watchmen/security/neighbors, analyze under BNS Sec. 351 (Criminal Intimidation), BNS Sec. 78/79 (Stalking/Modesty), BNS Sec. 126 (Wrongful Restraint), BNSS Sec. 173 (Zero FIR), Art. 21 (Dignity), Local Police Station SHO, and Housing Society Managing Committee.
-3. If the user describes theft of property, pets, vehicles, or electronics, analyze under BNS Sec. 303 (Theft), BNSS Sec. 173 (Mandatory FIR), BSA Sec. 63 (CCTV/proof), and Local Police Station.
-4. Output MUST be ONLY valid raw JSON with NO markdown backticks, NO \`\`\`json wrappers, and NO conversational pleasantries.`;
+STRICT RULES:
+1. Tailor EVERY SINGLE FIELD (title, summary, constitutionalProtections, violatedStatutes, authorities, evidenceChecklist, complaintDraft, rtiDraft, questStages) specifically to the exact facts described by the user.
+2. NEVER mention SC/ST Act, Caste Discrimination, or College Ragging unless the user explicitly mentions caste/religion/disability discrimination or college ragging.
+3. Return ONLY valid raw JSON with NO markdown backticks or extra text.`;
 
-          const userPrompt = `Factual incident in ${state}: "${situation}".
-Return ONLY a valid JSON object matching this schema:
+      const userPrompt = `Incident in ${state}, India: "${situation}".
+Return ONLY a valid JSON object matching this exact structure:
 {
-  "title": "Concise formal title tailored to the incident",
-  "summary": "Plain-English grounded explanation (2-3 sentences) tailored to their exact incident",
-  "badge": "Primary governing legal provisions (e.g., BNS Sec. 351 & BNSS 173)",
-  "domain": "theft_property | sexual_assault_harassment | cybercrime_extortion | police_misconduct | academic_misconduct | workplace_wage_disputes | discrimination_equality | college_ragging | general_civic_grievance",
+  "title": "Specific Legal Title for this exact incident",
+  "summary": "2-3 sentence plain-English legal summary tailored strictly to this incident",
+  "badge": "Primary governing Indian laws (e.g., PWDVA 2005 & BNS Sec. 85)",
+  "domain": "general_civic_grievance",
   "constitutionalProtections": [
-    { "id": "art-21", "title": "Article 21 — Protection of Life and Dignity", "type": "Fundamental Right", "explanation": "Detailed explanation of how Art. 21 protects them in this specific context." }
+    { "id": "art-21", "title": "Article 21 — Right to Life, Dignity & Personal Security", "type": "Fundamental Right", "explanation": "Exact explanation for this incident." },
+    { "id": "art-14", "title": "Article 14 — Equality Before Law & State Protection", "type": "Fundamental Right", "explanation": "Exact explanation for this incident." }
   ],
   "violatedStatutes": [
-    { "id": "bns-351", "title": "BNS 2023 Section 351 — Criminal Intimidation", "type": "Criminal Law", "explanation": "Explanation of how the perpetrator violated this section." },
-    { "id": "bnss-173", "title": "BNSS 2023 Section 173 — Mandatory Registration of Zero FIR", "type": "Criminal Procedure", "explanation": "Statutory right to immediate police FIR registration." }
+    { "id": "statute-1", "title": "Exact Indian Act & Section 1", "type": "Criminal / Special Law", "explanation": "How it applies to this incident." },
+    { "id": "bnss-173", "title": "BNSS 2023 Section 173 — Mandatory Registration of Zero FIR", "type": "Criminal Procedure", "explanation": "Mandatory police FIR duty." }
   ],
   "authorities": [
-    { "name": "Local Police Station (SHO) / Housing Society / Women Help Desk", "role": "Immediate Enforcement", "action": "Exact step the citizen should take with this authority." }
+    { "name": "Primary Competent Authority 1", "role": "Immediate Enforcement", "action": "Exact step to take." },
+    { "name": "Secondary Authority / Helpline 2", "role": "Support & Escalation", "action": "Exact step to take." }
   ],
   "evidenceChecklist": [
-    "Specific admissible evidence item 1",
-    "Specific admissible evidence item 2",
-    "Specific admissible evidence item 3",
-    "Specific admissible evidence item 4",
-    "Specific admissible evidence item 5"
+    "Specific evidence item 1",
+    "Specific evidence item 2",
+    "Specific evidence item 3",
+    "Specific evidence item 4",
+    "Specific evidence item 5"
   ],
   "helplines": [
     { "name": "National Emergency Helpline", "number": "112", "highlight": "crimson" }
   ],
-  "complaintDraft": "Full formal grievance letter written specifically for this situation",
-  "rtiDraft": "Full formal Section 6(1) RTI application written specifically for this situation",
+  "complaintDraft": "Complete formal written complaint letter tailored 100% to this incident",
+  "rtiDraft": "Complete Section 6(1) RTI application tailored 100% to this incident",
   "questStages": {
-    "title": "Interactive Quest Title for this incident",
-    "subtitle": "Location & Legal Arena",
-    "environment": "police | govt | office | hostel | university",
-    "protagonist": { "name": "Citizen / Complainant", "role": "Aggrieved Citizen", "variant": "citizen_male" },
-    "antagonist": { "name": "Perpetrator / Defaulting Authority", "role": "Antagonist Role", "variant": "police_officer" },
-    "statutesSummary": ["Key law 1", "Key law 2"]
+    "title": "Quest Title for this incident",
+    "subtitle": "Location & Governing Law",
+    "environment": "police",
+    "protagonist": { "name": "Aggrieved Citizen", "role": "Complainant", "variant": "citizen_female" },
+    "antagonist": { "name": "Respondent / Defaulting Authority", "role": "Opposing Party", "variant": "police_officer" },
+    "statutesSummary": ["Primary Statute 1", "Primary Statute 2"]
   }
 }`;
 
-          // Try primary model: apac.amazon.nova-lite-v1:0 (ap-south-1), then amazon.nova-lite-v1:0
-          const primaryModel = process.env.BEDROCK_MODEL_ID || "apac.amazon.nova-lite-v1:0";
-          let rawText = "";
+      // Models natively supported in ap-south-1 (Mumbai)
+      const candidateModels = [
+        process.env.BEDROCK_MODEL_ID,
+        "anthropic.claude-3-haiku-20240307-v1:0",
+        "anthropic.claude-3-sonnet-20240229-v1:0",
+        "meta.llama3-8b-instruct-v1:0",
+        "amazon.titan-text-express-v1"
+      ].filter(Boolean);
 
-          try {
-            const command = new ConverseCommand({
-              modelId: primaryModel,
-              messages: [{ role: "user", content: [{ text: userPrompt }] }],
-              system: [{ text: systemPrompt }],
-              inferenceConfig: { maxTokens: 2500, temperature: 0.1 }
-            });
-            const response = await client.send(command);
-            rawText = response.output?.message?.content?.[0]?.text || "";
-          } catch (modelErr) {
-            console.warn(`[Bedrock Converse (${primaryModel}) failed]:`, modelErr.message);
-            // Fallback model ID attempt
-            if (primaryModel !== "amazon.nova-lite-v1:0") {
-              try {
-                const fallbackCmd = new ConverseCommand({
-                  modelId: "amazon.nova-lite-v1:0",
-                  messages: [{ role: "user", content: [{ text: userPrompt }] }],
-                  system: [{ text: systemPrompt }],
-                  inferenceConfig: { maxTokens: 2500, temperature: 0.1 }
-                });
-                const fallbackResp = await client.send(fallbackCmd);
-                rawText = fallbackResp.output?.message?.content?.[0]?.text || "";
-              } catch (fallbackErr) {
-                console.warn("[Bedrock Converse fallback failed]:", fallbackErr.message);
-              }
-            }
+      for (const modelId of candidateModels) {
+        try {
+          const command = new ConverseCommand({
+            modelId,
+            messages: [{ role: "user", content: [{ text: userPrompt }] }],
+            system: [{ text: systemPrompt }],
+            inferenceConfig: { maxTokens: 2500, temperature: 0.1 }
+          });
+          const response = await client.send(command);
+          const rawText = response.output?.message?.content?.[0]?.text || "";
+          const cleanJsonText = rawText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
+          const jsonMatch = cleanJsonText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            return {
+              statusCode: 200,
+              headers,
+              body: JSON.stringify({ ok: true, data: parsed, source: `bedrock:${modelId}` })
+            };
           }
-
-          if (rawText) {
-            const cleanJsonText = rawText
-              .replace(/```json\s*/gi, "")
-              .replace(/```\s*/g, "")
-              .trim();
-            const jsonMatch = cleanJsonText.match(/\{[\s\S]*\}/);
-            if (jsonMatch) {
-              const parsed = JSON.parse(jsonMatch[0]);
-              return {
-                statusCode: 200,
-                headers,
-                body: JSON.stringify({
-                  ok: true,
-                  data: parsed,
-                  source: "bedrock"
-                })
-              };
-            }
-          }
-        } catch (bedrockErr) {
-          console.error("[Bedrock Critical Error]:", bedrockErr);
-          // Return clear error without falling back to college bullying
-          return {
-            statusCode: 200,
-            headers,
-            body: JSON.stringify({
-              ok: false,
-              error: bedrockErr.message || "Amazon Bedrock service invocation error."
-            })
-          };
+        } catch (err) {
+          console.warn(`[Model ${modelId} skipped]:`, err.message);
         }
       }
-
-      // If Bedrock client is not available in runtime
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify({
-          ok: false,
-          error: "Bedrock runtime client not initialized in this environment."
-        })
-      };
     }
 
-    case "SAVE_PROGRESS": {
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify({
-          status: "SUCCESS",
-          message: "Progress synchronized with AWS DynamoDB anonymously.",
-          timestamp: new Date().toISOString()
-        })
-      };
-    }
-
-    default: {
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify({
-          status: "ONLINE",
-          service: "RightsQuest-AWS-Lambda-Backend",
-          version: "2.3.0",
-          region: REGION
-        })
-      };
-    }
+    return {
+      statusCode: 200,
+      headers,
+      body: JSON.stringify({ ok: false, error: "No Bedrock model responded in region " + REGION })
+    };
   }
+
+  return {
+    statusCode: 200,
+    headers,
+    body: JSON.stringify({ status: "ONLINE", service: "RightsQuest-AWS-Lambda-Backend", region: REGION })
+  };
 };

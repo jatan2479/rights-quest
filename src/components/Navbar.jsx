@@ -1,38 +1,38 @@
 import React from 'react';
 import { Shield, BookOpen, Compass, PhoneCall, Languages } from 'lucide-react';
-import { TRANSLATIONS } from '../data/translations';
+import { useLanguage } from '../context/LanguageContext';
 
-export default function Navbar({ onNavigate, currentView, onOpenEmergency, currentLanguage = 'en', onToggleLanguage }) {
-  const t = TRANSLATIONS[currentLanguage] || TRANSLATIONS.en;
+export default function Navbar({ onNavigate, currentView, onOpenEmergency }) {
+  const { language, setLanguage, t } = useLanguage();
 
   return (
-    <header className="bg-white border-b border-[#DFD9CE]">
+    <header className="bg-white border-b border-[#E5DFD5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
-          {/* Wordmark — no rounded box icon */}
+          {/* Wordmark */}
           <div
             onClick={() => onNavigate('home')}
             className="flex items-center gap-3 cursor-pointer group"
           >
-            <div className="w-8 h-8 bg-[#1B365D] flex items-center justify-center group-hover:bg-[#132845] transition-colors">
+            <div className="w-8 h-8 bg-[#1B365D] flex items-center justify-center rounded-md group-hover:bg-[#132845] transition-colors">
               <Shield className="w-4 h-4 text-[#FAF8F5]" />
             </div>
             <div>
               <span className="font-editorial text-lg font-bold tracking-tight text-[#111827]">
                 RIGHTS QUEST
               </span>
-              <span className="hidden sm:inline ml-2.5 text-[10px] font-mono text-[#9CA3AF]">
-                Educational Guidance — Not Legal Counsel
+              <span className="hidden lg:inline ml-2.5 text-xs text-[#6B7280] font-medium">
+                {t.portalSub}
               </span>
             </div>
           </div>
 
-          {/* Center navigation — hairline underline active state */}
+          {/* Center navigation */}
           <nav className="hidden md:flex items-center gap-6">
             <button
               onClick={() => onNavigate('home')}
-              className={`text-xs font-semibold transition-colors pb-0.5 ${
+              className={`text-sm font-semibold transition-colors pb-0.5 cursor-pointer ${
                 currentView === 'home'
                   ? 'text-[#1B365D] border-b-2 border-[#1B365D]'
                   : 'text-[#6B7280] hover:text-[#111827] border-b-2 border-transparent'
@@ -42,46 +42,66 @@ export default function Navbar({ onNavigate, currentView, onOpenEmergency, curre
             </button>
             <button
               onClick={() => onNavigate('categories_direct')}
-              className={`flex items-center gap-1.5 text-xs font-semibold transition-colors pb-0.5 ${
+              className={`flex items-center gap-1.5 text-sm font-semibold transition-colors pb-0.5 cursor-pointer ${
                 currentView === 'mode_a'
                   ? 'text-[#1B365D] border-b-2 border-[#1B365D]'
                   : 'text-[#6B7280] hover:text-[#111827] border-b-2 border-transparent'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
+              <BookOpen className="w-4 h-4" />
               {t.directHelp}
             </button>
             <button
               onClick={() => onNavigate('categories_quest')}
-              className={`flex items-center gap-1.5 text-xs font-semibold transition-colors pb-0.5 ${
+              className={`flex items-center gap-1.5 text-sm font-semibold transition-colors pb-0.5 cursor-pointer ${
                 currentView === 'mode_b'
                   ? 'text-[#1B365D] border-b-2 border-[#1B365D]'
                   : 'text-[#6B7280] hover:text-[#111827] border-b-2 border-transparent'
               }`}
             >
-              <Compass className="w-3.5 h-3.5 text-[#C2592B]" />
+              <Compass className="w-4 h-4 text-[#C2592B]" />
               {t.theRightsQuest}
             </button>
           </nav>
 
-          {/* Right: Language toggle + Emergency */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onToggleLanguage}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#FAF8F5] hover:bg-[#F3EFE8] border border-[#DFD9CE] text-xs font-mono font-bold text-[#1B365D] transition-colors"
-              title="Switch language between English and Hindi"
+          {/* Right: 3-Language Switcher (EN | हिंदी | मराठी) + Emergency */}
+          <div className="flex items-center gap-2.5">
+            <div
+              className="inline-flex items-center bg-[#FAF8F5] border border-[#E5DFD5] rounded-lg p-0.5"
+              role="group"
+              aria-label="Language Switcher"
             >
-              <Languages className="w-3.5 h-3.5 text-[#C2592B]" />
-              <span>{currentLanguage === 'en' ? 'EN | हि' : 'हि | EN'}</span>
-            </button>
+              <Languages className="w-3.5 h-3.5 text-[#C2592B] ml-2 mr-1 hidden sm:inline" />
+              {[
+                { code: 'en', label: 'EN' },
+                { code: 'hi', label: 'हिंदी' },
+                { code: 'mr', label: 'मराठी' }
+              ].map((item) => {
+                const isActive = language === item.code;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => setLanguage(item.code)}
+                    className={`px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#1B365D] text-white shadow-xs'
+                        : 'text-[#4B5563] hover:text-[#111827] hover:bg-white/60'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
 
             <button
               onClick={onOpenEmergency}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-bold transition-colors active:scale-95"
-              title="Emergency Helplines: 112 / 1930 / 1800-180-5522"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-bold rounded-lg transition-colors active:scale-95 cursor-pointer"
+              title={t.emergencyTitle}
             >
               <PhoneCall className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">112 / 1930</span>
+              <span className="hidden sm:inline">{t.emergencyShort}</span>
               <span className="sm:hidden">112</span>
             </button>
           </div>

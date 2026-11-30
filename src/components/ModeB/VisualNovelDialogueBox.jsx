@@ -74,31 +74,31 @@ export default function VisualNovelDialogueBox({
       className="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-6 sm:right-6 z-30 pointer-events-auto"
     >
       <div className="max-w-5xl mx-auto">
-        {/* Warm Archival Narrative Script Booklet (#FAF8F5) */}
+        {/* Warm Elevated Pure-White Narrative Dialogue Box */}
         <div
           onClick={() => {
             if (!isTypingComplete) handleSkip();
           }}
-          className="bg-[#FAF8F5] border border-[#D6CFC2] rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-[0_8px_28px_rgba(28,25,23,0.12)] text-[#1C1917]"
+          className="bg-white border border-[#E5DFD5] rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-[0_10px_32px_rgba(17,24,39,0.12)] text-[#1F2937]"
         >
-          {/* Header row: Speaker Name (Tracked Uppercase, No Pill) + Role + Hint */}
-          <div className="flex items-center justify-between gap-3 border-b border-[#E8E2D8] pb-2.5 mb-3">
-            <div className="flex items-center gap-3">
+          {/* Header row: Speaker Name + Role + Hint */}
+          <div className="flex items-center justify-between gap-3 border-b border-[#E5DFD5] pb-2.5 mb-3">
+            <div className="flex items-center gap-2.5">
               <span
-                className={`font-editorial font-bold text-xs sm:text-sm tracking-widest uppercase ${speakerTextColor}`}
+                className={`font-editorial font-bold text-sm sm:text-base tracking-tight ${speakerTextColor}`}
               >
                 {speaker}
               </span>
               {speakerRole && (
-                <span className="text-[11px] font-mono text-[#78716C] tracking-wide">
-                  / {speakerRole}
+                <span className="text-xs text-[#6B7280] font-medium">
+                  · {speakerRole}
                 </span>
               )}
             </div>
 
             <div className="flex items-center gap-2">
               {hint && (
-                <span className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F2EDE4] border border-[#DFD8CC] text-[11px] font-mono text-[#78716C]">
+                <span className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FAF8F5] border border-[#E5DFD5] text-xs text-[#4B5563]">
                   <Sparkles className="w-3.5 h-3.5 text-[#C2592B] shrink-0" />
                   <span>{hint}</span>
                 </span>
@@ -111,10 +111,10 @@ export default function VisualNovelDialogueBox({
                     e.stopPropagation();
                     handleSkip();
                   }}
-                  className="shrink-0 text-[10px] font-mono font-bold text-[#78716C] hover:text-[#1B365D] px-2.5 py-1 rounded-md border border-[#D6CFC2] bg-white flex items-center gap-1 hover:bg-[#F7F4EF] cursor-pointer"
+                  className="shrink-0 text-xs font-semibold text-[#4B5563] hover:text-[#1B365D] px-2.5 py-1 rounded-md border border-[#E5DFD5] bg-[#FAF8F5] flex items-center gap-1 hover:bg-white cursor-pointer"
                 >
                   <FastForward className="w-3 h-3" />
-                  <span>SKIP</span>
+                  <span>Skip</span>
                 </button>
               )}
             </div>
@@ -123,7 +123,7 @@ export default function VisualNovelDialogueBox({
           {/* Status Feedback Banner */}
           {statusBanner && (
             <div
-              className={`mb-3.5 px-3.5 py-2 rounded-md text-xs font-mono font-bold flex items-center justify-between gap-2 border ${
+              className={`mb-3.5 px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 border ${
                 statusBanner.type === 'success'
                   ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]'
                   : statusBanner.type === 'danger'
@@ -139,7 +139,7 @@ export default function VisualNovelDialogueBox({
                     e.stopPropagation();
                     statusBanner.onInspectLaw(statusBanner.citationId);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#D6CFC2] text-[11px] font-bold text-[#1B365D] hover:bg-[#F7F4EF] shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#E5DFD5] text-xs font-bold text-[#1B365D] hover:bg-[#FAF8F5] shrink-0 cursor-pointer"
                 >
                   <BookOpen className="w-3 h-3 text-[#C2592B]" />
                   <span>Read Official Law</span>
@@ -148,9 +148,9 @@ export default function VisualNovelDialogueBox({
             </div>
           )}
 
-          {/* Typewriter Text Row */}
+          {/* Typewriter Text Row — Clean Plus Jakarta Sans 15-16px */}
           <div className="min-h-[56px] max-h-[125px] overflow-y-auto mb-3.5 pr-1">
-            <p className="font-editorial text-base sm:text-[17px] text-[#1C1917] leading-[1.65] select-text">
+            <p className="font-sans text-[15px] sm:text-[16px] text-[#1F2937] leading-[1.65] select-text">
               {displayedText}
               {!isTypingComplete && (
                 <span className="inline-block w-2 h-4 bg-[#C2592B] ml-1.5 animate-pulse align-middle" />

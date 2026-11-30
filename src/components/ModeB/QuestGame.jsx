@@ -8,6 +8,7 @@ import Stage5Roadmap from './Stage5Roadmap';
 import LegalDrawer from '../LegalDrawer';
 import { QUEST_PRESETS, resolveDynamicScenario } from './questScenarios';
 import { awsBackendService } from '../../services/mockAwsService';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   ShieldCheck,
   Briefcase,
@@ -37,6 +38,7 @@ export default function QuestGame({
   onExitQuest,
   onSwitchToModeA
 }) {
+  const { t } = useLanguage();
   const [manualPresetId, setManualPresetId] = useState(null);
   const [isCaseMenuOpen, setIsCaseMenuOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
@@ -152,21 +154,21 @@ export default function QuestGame({
     setDiscoveredClues((prev) => (prev.includes(clueId) ? prev : [...prev, clueId]));
   };
 
-  // Typographic clean stage indicators (01 The Incident, etc.)
-  const stageSteps = [
+  // Clean stage indicators (localized)
+  const stageSteps = t.questStages || [
     { num: '01', id: 1, label: 'The Incident' },
     { num: '02', id: 2, label: 'Your Rights' },
-    { num: '03', id: 3, label: 'Spot Violations' },
-    { num: '04', id: 4, label: 'Choose Authority' },
+    { num: '03', id: 3, label: 'Strategic Choice' },
+    { num: '04', id: 4, label: 'Build The Case' },
     { num: '05', id: 5, label: 'Action Roadmap' }
   ];
 
   return (
-    <div className="fixed inset-0 z-50 w-screen h-screen bg-[#F6F2EA] text-[#1C1917] flex flex-col overflow-hidden select-none font-sans">
+    <div className="fixed inset-0 z-50 w-screen h-screen bg-[#FAF8F5] text-[#1F2937] flex flex-col overflow-hidden select-none font-sans">
       {/* =====================================================================
           WARM ARCHIVAL EDITORIAL HUD BAR
           ===================================================================== */}
-      <header className="shrink-0 h-14 sm:h-16 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#DFD8CC] px-3 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 z-40 shadow-xs">
+      <header className="shrink-0 h-14 sm:h-16 bg-white/95 backdrop-blur-md border-b border-[#E5DFD5] px-3 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 z-40 shadow-xs">
         
         {/* LEFT: Scenario Selector */}
         <div className="flex items-center gap-3 min-w-0">
@@ -182,30 +184,30 @@ export default function QuestGame({
                 className="flex items-center gap-1.5 text-left group cursor-pointer"
                 title="Switch Quest Scenario"
               >
-                <span className="font-editorial text-xs sm:text-sm font-bold text-[#1C1917] truncate max-w-[170px] sm:max-w-[260px] group-hover:text-[#C2592B] transition-colors">
+                <span className="font-editorial text-xs sm:text-sm font-bold text-[#111827] truncate max-w-[170px] sm:max-w-[260px] group-hover:text-[#C2592B] transition-colors">
                   {scenario.title}
                 </span>
                 <ChevronDown className="w-3.5 h-3.5 text-[#C2592B] shrink-0" />
               </button>
 
               {scenario.isAdaptedCustom && !manualPresetId && (
-                <span className="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF5EE] border border-[#F8D7C4] text-[10px] font-mono font-bold text-[#C2592B] uppercase">
+                <span className="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF5EE] border border-[#F8D7C4] text-[11px] font-semibold text-[#C2592B]">
                   <Sparkles className="w-2.5 h-2.5 text-[#C2592B]" />
-                  Custom Adapted
+                  {t.questAdaptedBadge}
                 </span>
               )}
             </div>
 
-            <p className="hidden md:block text-[10px] font-mono text-[#6B7280] truncate max-w-[340px]">
+            <p className="hidden md:block text-xs text-[#6B7280] truncate max-w-[340px]">
               {scenario.subtitle}
             </p>
 
             {/* Dropdown Case Selector */}
             {isCaseMenuOpen && (
-              <div className="absolute left-0 top-11 w-72 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl shadow-paper-lg p-2.5 z-50 text-[#1C1917]">
-                <div className="px-2.5 py-1.5 border-b border-[#E7DFD4] mb-1">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#C2592B]">
-                    Select Playable Indian Scenario
+              <div className="absolute left-0 top-11 w-72 bg-white border border-[#E5DFD5] rounded-xl shadow-paper-lg p-2.5 z-50 text-[#1F2937]">
+                <div className="px-2.5 py-1.5 border-b border-[#E5DFD5] mb-1">
+                  <span className="text-xs font-semibold text-[#C2592B]">
+                    {t.questSelectScenario}
                   </span>
                 </div>
                 {Object.values(QUEST_PRESETS).map((preset) => {
@@ -350,7 +352,7 @@ export default function QuestGame({
             title="Exit Quest (Esc)"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Exit Quest</span>
+            <span className="hidden sm:inline">{t.questExit}</span>
           </button>
         </div>
       </header>

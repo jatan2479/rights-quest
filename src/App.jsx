@@ -10,6 +10,7 @@ import LegalDrawer from './components/LegalDrawer';
 import LearnNormally from './components/ModeA/LearnNormally';
 import QuestGame from './components/ModeB/QuestGame';
 import { ISSUE_CATEGORIES } from './data/categories';
+import { useLanguage } from './context/LanguageContext';
 
 export default function App() {
   // Navigation states: 'home' | 'category_picker' | 'mode_a' | 'mode_b'
@@ -19,8 +20,8 @@ export default function App() {
   const [customDescription, setCustomDescription] = useState('');
   const [customAnalysis, setCustomAnalysis] = useState(null);
 
-  // Bilingual State
-  const [currentLanguage, setCurrentLanguage] = useState('en');
+  // Global Trilingual State
+  const { language: currentLanguage, toggleLanguage } = useLanguage();
 
   // PII Scrubbing Metrics
   const [piiScrubCount, setPiiScrubCount] = useState(0);
@@ -36,7 +37,6 @@ export default function App() {
   const [globalCitationId, setGlobalCitationId] = useState(null);
   const [isGlobalDrawerOpen, setIsGlobalDrawerOpen] = useState(false);
 
-  const toggleLanguage = () => setCurrentLanguage(prev => prev === 'en' ? 'hi' : 'en');
   const handlePiiScrubbed = (count) => setPiiScrubCount(prev => prev + count);
 
   const handleDirectHelpWithText = (text, categoryId, analyzedData = null) => {

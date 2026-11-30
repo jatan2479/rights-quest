@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   BookOpen,
   Scale,
@@ -28,6 +28,7 @@ import CitationPill from '../CitationPill';
 import LegalDrawer from '../LegalDrawer';
 import VoiceInput from '../VoiceInput';
 import HowItWorks from '../HowItWorks';
+import { useLanguage } from '../../context/LanguageContext';
 
 // Evidence checklist items per category
 const EVIDENCE_CHECKLIST = {
@@ -134,6 +135,9 @@ export default function LearnNormally({
   onSwitchToQuest,
   onBackToCategories
 }) {
+  const { language, t } = useLanguage();
+  const allIssuesList = t.allIssues || ALL_ISSUES_LIST;
+
   // If selectedCategory is provided, start in detail view; otherwise start in list view
   const [activeCategory, setActiveCategory] = useState(selectedCategory || null);
 
@@ -171,30 +175,54 @@ export default function LearnNormally({
   // Dynamically analyze the situation text if user entered custom facts
   const effectiveCustomText = (customText || customDescription || '').trim();
 
-  // Trigger Live AWS Lambda Bedrock Analysis when user types / updates custom text
+  // Request-ID ref — incremented every time a new analysis is kicked off.
+  // Any response whose ID doesn't match the current ref is discarded (stale).
+  const analysisReqIdRef = useRef(0);
+
+  // Trigger Live AWS Lambda Bedrock Analysis — debounced 800 ms after the user
+  // stops typing, with request-ID guard so stale responses never overwrite fresh ones.
   useEffect(() => {
-    let isCancelled = false;
-    if (effectiveCustomText.length > 5) {
-      setIsAnalyzing(true);
+    if (effectiveCustomText.length <= 5) {
+      setAsyncAnalysis(null);
+      setIsAnalyzing(false);
+      return;
+    }
+
+    const thisReqId = ++analysisReqIdRef.current;
+    setIsAnalyzing(true);
+
+    const timer = setTimeout(() => {
       analyzeSituationAsync(effectiveCustomText, selectedJurisdiction?.state || 'Maharashtra', activeCategory)
         .then((res) => {
-          if (!isCancelled && res) {
+          // Discard if a newer request has already started
+          if (thisReqId !== analysisReqIdRef.current) return;
+          if (res) {
             setAsyncAnalysis(res);
+            // Sync the activeCategory title/badge to match the Bedrock-resolved domain
+            if (res.customTitle && setActiveCategory) {
+              setActiveCategory((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      title: res.customTitle || prev.title,
+                      badge: res.badge || prev.badge,
+                    }
+                  : prev
+              );
+            }
           }
         })
         .catch((err) => {
-          console.warn('[LearnNormally] Async analysis error:', err);
+          if (thisReqId === analysisReqIdRef.current) {
+            console.warn('[LearnNormally] Async analysis error:', err);
+          }
         })
         .finally(() => {
-          if (!isCancelled) setIsAnalyzing(false);
+          if (thisReqId === analysisReqIdRef.current) setIsAnalyzing(false);
         });
-    } else {
-      setAsyncAnalysis(null);
-      setIsAnalyzing(false);
-    }
-    return () => {
-      isCancelled = true;
-    };
+    }, 800);
+
+    return () => clearTimeout(timer);
   }, [effectiveCustomText, selectedJurisdiction?.state, activeCategory?.id]);
 
   const dynamicAnalysis = asyncAnalysis || (effectiveCustomText.length > 3
@@ -266,9 +294,8 @@ export default function LearnNormally({
     setPiiStatus({ hasRedacted: result.hasRedacted, totalRedacted: result.totalRedacted });
   };
 
-  const handleCustomVoiceTranscript = (transcript) => {
-    const combined = customText ? `${customText} ${transcript}` : transcript;
-    const result = scrubPII(combined);
+  const handleCustomVoiceTranscript = (fullTranscript) => {
+    const result = scrubPII(fullTranscript);
     setCustomText(result.scrubbedText);
     setPiiStatus({ hasRedacted: result.hasRedacted, totalRedacted: result.totalRedacted });
   };
@@ -294,24 +321,24 @@ export default function LearnNormally({
           <div className="max-w-6xl mx-auto px-6 py-12 sm:py-16">
             
             {/* Header + State/City Selector */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#DFD9CE] pb-8 mb-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#E5DFD5] pb-8 mb-8">
               <div className="max-w-xl">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#C2592B] font-bold block mb-2">
-                  Step 2 • Select Issue Category
+                <span className="text-xs font-semibold text-[#C2592B] block mb-2">
+                  {t.browseCategoryLabel}
                 </span>
                 <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#111827]">
-                  What situation are you facing?
+                  {t.whatSituationHeading}
                 </h1>
-                <p className="text-sm text-[#4B5563] mt-2 leading-relaxed">
-                  Select any category to read your constitutional protections, identify violated rules, view authorities to approach, and download an official complaint letter.
+                <p className="text-[15px] text-[#4B5563] mt-2 leading-relaxed">
+                  {t.whatSituationSub}
                 </p>
               </div>
 
               {/* State/City Selector Aligned to Right */}
-              <div className="shrink-0 bg-white border border-[#DFD9CE] p-3.5 rounded-lg space-y-1.5 md:w-80 shadow-xs">
+              <div className="shrink-0 bg-white border border-[#E5DFD5] p-4 rounded-xl space-y-1.5 md:w-80 shadow-xs">
                 <div className="flex items-center gap-1.5 text-xs text-[#1B365D] font-bold">
                   <MapPin className="w-3.5 h-3.5 text-[#C2592B]" />
-                  <span>Your Jurisdiction:</span>
+                  <span>{t.yourJurisdiction}</span>
                 </div>
                 <select
                   value={`${selectedJurisdiction.state}|${selectedJurisdiction.city}`}
@@ -320,46 +347,46 @@ export default function LearnNormally({
                     const found = INDIAN_JURISDICTIONS.find(j => j.state === state && j.city === city);
                     if (found) setSelectedJurisdiction(found);
                   }}
-                  className="w-full bg-[#FAF8F5] border border-[#DFD9CE] px-2.5 py-2 text-xs font-semibold text-[#1B365D] focus:outline-none focus:ring-1 focus:ring-[#1B365D]"
+                  className="w-full bg-[#FAF8F5] border border-[#E5DFD5] rounded-lg px-2.5 py-2 text-xs font-semibold text-[#1B365D] focus:outline-none focus:ring-1 focus:ring-[#1B365D]"
                 >
                   {INDIAN_JURISDICTIONS.map((j, i) => (
                     <option key={i} value={`${j.state}|${j.city}`}>{j.city}, {j.state}</option>
                   ))}
                 </select>
-                <span className="text-[10px] text-[#6B7280] block">
-                  Tailors complaint drafts to your police & legal aid HQ.
+                <span className="text-[11px] text-[#6B7280] block">
+                  {t.jurisdictionNote}
                 </span>
               </div>
             </div>
 
             {/* List of 9 Categories — Full Width Spanning Left to Right */}
-            <div className="border-t border-[#DFD9CE] w-full">
-              {ALL_ISSUES_LIST.map((item) => (
+            <div className="border-t border-[#E5DFD5] w-full">
+              {allIssuesList.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => handleSelectCategory(item.id)}
-                  className="w-full text-left py-5 px-3 sm:px-4 border-b border-[#DFD9CE] transition-all hover:bg-white group cursor-pointer flex items-center justify-between gap-6"
+                  className="w-full text-left py-5 px-3 sm:px-4 border-b border-[#E5DFD5] transition-all hover:bg-white group cursor-pointer flex items-center justify-between gap-6"
                 >
                   <div className="flex items-start gap-4 sm:gap-6 flex-1 min-w-0 pr-4">
-                    <span className="font-mono text-sm sm:text-base font-bold text-[#C4BAB0] group-hover:text-[#1B365D] transition-colors pt-0.5 shrink-0">
+                    <span className="font-sans text-sm sm:text-base font-bold text-[#9CA3AF] group-hover:text-[#1B365D] transition-colors pt-0.5 shrink-0 tabular-nums">
                       {item.num}
                     </span>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-editorial text-base sm:text-lg font-bold text-[#111827] group-hover:text-[#1B365D] transition-colors mb-1">
                         {item.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">
+                      <p className="text-[15px] text-[#4B5563] leading-relaxed">
                         {item.desc}
                       </p>
                     </div>
                   </div>
 
                   <div className="shrink-0 flex items-center gap-4">
-                    <span className="hidden md:inline-block font-mono text-[11px] text-[#C2592B] bg-[#FFF5EE] px-3 py-1 border border-[#F8D7C4] whitespace-nowrap">
+                    <span className="hidden md:inline-block text-xs font-medium text-[#C2592B] bg-[#FFF5EE] px-3 py-1 rounded-md border border-[#F8D7C4] whitespace-nowrap">
                       {item.law}
                     </span>
                     <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1B365D] group-hover:text-[#C2592B] transition-colors whitespace-nowrap">
-                      <span>View Law</span>
+                      <span>{t.viewLaw}</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
@@ -371,7 +398,7 @@ export default function LearnNormally({
             <div className="mt-8 pt-4 flex items-center gap-2 text-xs text-[#6B7280]">
               <Lock className="w-3.5 h-3.5 text-[#C2592B] shrink-0" />
               <span>
-                Educational guidance mode. No private data is logged or shared. Free from legal jargon and hallucinations.
+                {t.privacyDirectoryNote}
               </span>
             </div>
 
@@ -386,29 +413,29 @@ export default function LearnNormally({
         <div className="max-w-4xl mx-auto px-6 py-8 sm:py-10 animate-fadeIn space-y-8">
 
           {/* ── TOP BAR: Back Button + Quick Jurisdiction Indicator ── */}
-          <div className="flex items-center justify-between gap-4 border-b border-[#E2DDD5] pb-4">
+          <div className="flex items-center justify-between gap-4 border-b border-[#E5DFD5] pb-4">
             <button
               onClick={handleBackToList}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white hover:bg-[#FAF8F5] border border-[#1B365D] text-[#1B365D] hover:text-[#C2592B] text-xs font-bold rounded-md transition-all shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white hover:bg-[#FAF8F5] border border-[#1B365D] text-[#1B365D] hover:text-[#C2592B] text-xs font-bold rounded-lg transition-all shadow-xs cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>← Back to All Issues</span>
+              <span>{t.backToIssues}</span>
             </button>
 
-            <div className="flex items-center gap-1.5 text-xs text-[#6B7280]">
+            <div className="flex items-center gap-1.5 text-xs text-[#4B5563]">
               <MapPin className="w-3.5 h-3.5 text-[#C2592B]" />
-              <span>Jurisdiction: <strong className="text-[#111827]">{selectedJurisdiction.city}, {selectedJurisdiction.state}</strong></span>
+              <span>{t.jurisdictionPrefix} <strong className="text-[#111827]">{selectedJurisdiction.city}, {selectedJurisdiction.state}</strong></span>
             </div>
           </div>
 
-          {/* ── CONCISE ISSUE HEADER: Tag + Bold Serif Title + 2-Line Summary ── */}
+          {/* ── CONCISE ISSUE HEADER: Tag + Bold Serif Title + Summary ── */}
           <div className="space-y-3 pb-2">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-bold text-[#C2592B] bg-[#FFF5EE] px-2.5 py-0.5 border border-[#F8D7C4] rounded">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-semibold text-[#C2592B] bg-[#FFF5EE] px-2.5 py-0.5 border border-[#F8D7C4] rounded-md">
                 {dynamicAnalysis?.badge || activeCategory.badge || 'Verified Indian Law'}
               </span>
-              <span className="text-xs font-mono text-[#9CA3AF]">
-                Statutory Reference Guide
+              <span className="text-xs text-[#6B7280]">
+                {t.statutoryGuideLabel}
               </span>
             </div>
 
@@ -416,48 +443,52 @@ export default function LearnNormally({
               {dynamicAnalysis?.customTitle || (isCustomIssue ? 'Custom Citizen Issue Assessment' : activeCategory.title)}
             </h1>
 
-            <p className="max-w-2xl text-base text-[#374151] leading-[1.7]">
+            <p className="max-w-2xl text-[16px] text-[#1F2937] leading-relaxed">
               {dynamicAnalysis?.customSummary || (isCustomIssue 
-                ? 'Type or speak your factual scenario below to extract matching fundamental rights, statutory violations, competent authorities, and produce tailored complaint drafts.'
+                ? 'Type or speak what happened below to see your constitutional protections, governing laws, relevant authorities, and ready complaint drafts.'
                 : (guide?.overview?.summary || 'Structured guidance covering applicable constitutional rights, statutory violations, authorities to approach, and official complaint templates.'))}
             </p>
           </div>
 
           {/* If Custom Issue, show statement input bar right under header */}
           {isCustomIssue && (
-            <div className="bg-[#F5F1EB] p-5 sm:p-6 border-b-2 border-[#1B365D] rounded-lg space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold text-[#1B365D] uppercase tracking-wider flex items-center gap-1.5">
-                  <MessageSquare className="w-3.5 h-3.5 text-[#C2592B]" />
-                  <span>Your Statement of Facts:</span>
+            <div className="bg-white p-5 sm:p-6 border border-[#E5DFD5] rounded-xl shadow-paper space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-[#1B365D] flex items-center gap-1.5">
+                  <MessageSquare className="w-4 h-4 text-[#C2592B]" />
+                  <span>{t.statementOfFacts}</span>
                 </span>
-                <VoiceInput onTranscript={handleCustomVoiceTranscript} currentLanguage="en" />
+                <VoiceInput
+                  onTranscript={handleCustomVoiceTranscript}
+                  currentText={customText}
+                  currentLanguage={language}
+                />
               </div>
 
               <textarea
                 value={customText}
                 onChange={handleCustomTextChange}
                 rows={3}
-                placeholder="E.g., An officer demanded cash to clear my trade permit, or college authorities withheld my exam admit card over unverified fees..."
-                className="w-full bg-white border border-[#DFD9CE] focus:border-[#1B365D] p-3.5 text-sm text-[#111827] focus:outline-none leading-relaxed resize-none rounded shadow-xs"
+                placeholder={t.statementPlaceholder}
+                className="w-full bg-[#FAF8F5] border border-[#E5DFD5] focus:bg-white focus:border-[#1B365D] p-3.5 text-[15px] text-[#1F2937] focus:outline-none leading-relaxed resize-none rounded-xl transition-colors"
               />
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#6B7280]">
                 <div className="flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-[#C2592B] shrink-0" />
-                  <span>Client-side PII Shield active (Aadhaar & phone numbers scrubbed automatically).</span>
+                  <span>{t.privacyNotice}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {isAnalyzing && (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#1B365D] bg-[#EBF2FA] px-2.5 py-0.5 border border-[#B8CEE8] font-semibold rounded">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-[#1B365D] bg-[#EBF2FA] px-2.5 py-0.5 border border-[#B8CEE8] font-semibold rounded-md">
                       <Loader2 className="w-3 h-3 animate-spin text-[#C2592B]" />
-                      <span>Analyzing Indian statutes with Amazon Bedrock...</span>
+                      <span>{t.analyzingStatutes}</span>
                     </span>
                   )}
                   {piiStatus.hasRedacted && (
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#166534] bg-[#F0FDF4] px-2 py-0.5 border border-[#86EFAC] font-semibold rounded">
+                    <span className="inline-flex items-center gap-1 text-xs text-[#166534] bg-[#F0FDF4] px-2.5 py-0.5 border border-[#86EFAC] font-semibold rounded-md">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A]" />
-                      <span>{piiStatus.totalRedacted} identifiers redacted</span>
+                      <span>{piiStatus.totalRedacted} {t.identifiersRedacted}</span>
                     </span>
                   )}
                 </div>
@@ -466,12 +497,12 @@ export default function LearnNormally({
           )}
 
           {/* ── 4-TAB HORIZONTAL ACTION WORKSPACE ── */}
-          <div className="border-b border-[#E2DDD5] flex flex-wrap sm:flex-nowrap gap-1 sm:gap-2">
+          <div className="border-b border-[#E5DFD5] flex flex-wrap sm:flex-nowrap gap-1 sm:gap-2">
             {[
-              { id: 'rights_laws', label: '1. Your Rights & Laws', icon: Scale },
-              { id: 'authorities', label: '2. Who to Approach', icon: Shield },
-              { id: 'evidence', label: '3. Evidence Checklist', icon: CheckCircle2 },
-              { id: 'complaint', label: '4. Complaint & RTI Draft', icon: FileText }
+              { id: 'rights_laws', label: t.tabRightsLaws, icon: Scale },
+              { id: 'authorities', label: t.tabAuthorities, icon: Shield },
+              { id: 'evidence', label: t.tabEvidence, icon: CheckCircle2 },
+              { id: 'complaint', label: t.tabComplaint, icon: FileText }
             ].map((tab) => {
               const isActive = activeDetailTab === tab.id;
               const Icon = tab.icon;
@@ -481,10 +512,10 @@ export default function LearnNormally({
                   onClick={() => {
                     setActiveDetailTab(tab.id);
                   }}
-                  className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold transition-all border-b-2 -mb-px whitespace-nowrap cursor-pointer rounded-t-md ${
+                  className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold transition-all border-b-2 -mb-px whitespace-nowrap cursor-pointer rounded-t-lg ${
                     isActive
                       ? 'border-[#1B365D] text-[#1B365D] bg-white shadow-xs'
-                      : 'border-transparent text-[#6B7280] hover:text-[#111827] hover:border-[#DFD9CE]'
+                      : 'border-transparent text-[#6B7280] hover:text-[#111827] hover:border-[#E5DFD5]'
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${isActive ? 'text-[#C2592B]' : 'text-[#9CA3AF]'}`} />
@@ -502,12 +533,12 @@ export default function LearnNormally({
               
               {/* Constitutional Protections */}
               <div className="space-y-4">
-                <div className="border-b border-[#E2DDD5] pb-2">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#C2592B] font-bold block mb-1">
-                    Part A • Constitutional Guarantees
+                <div className="border-b border-[#E5DFD5] pb-2">
+                  <span className="text-xs font-semibold text-[#C2592B] block mb-1">
+                    {t.partAConstitutionLabel}
                   </span>
                   <h2 className="font-editorial text-xl font-bold text-[#111827]">
-                    Fundamental Protections Under the Constitution of India
+                    {t.partAConstitutionTitle}
                   </h2>
                 </div>
 
@@ -565,12 +596,12 @@ export default function LearnNormally({
 
               {/* Statutory Violations */}
               <div className="space-y-4 pt-4">
-                <div className="border-b border-[#E2DDD5] pb-2">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#C2592B] font-bold block mb-1">
-                    Part B • Governing Statutes & Penal Provisions
+                <div className="border-b border-[#E5DFD5] pb-2">
+                  <span className="text-xs font-semibold text-[#C2592B] block mb-1">
+                    {t.partBStatutesLabel}
                   </span>
                   <h2 className="font-editorial text-xl font-bold text-[#111827]">
-                    Rules, Enactments or Regulations Potentially Violated
+                    {t.partBStatutesTitle}
                   </h2>
                 </div>
 
@@ -650,13 +681,13 @@ export default function LearnNormally({
           {activeDetailTab === 'authorities' && (
             <div className="space-y-8 animate-fadeIn">
               
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2DDD5] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5DFD5] pb-4">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#C2592B] font-bold block mb-1">
-                    Competent Forums & Officers
+                  <span className="text-xs font-semibold text-[#C2592B] block mb-1">
+                    {t.authoritiesLabel}
                   </span>
                   <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#111827]">
-                    Authorities with Jurisdiction in Your Case
+                    {t.authoritiesTitle}
                   </h2>
                 </div>
 
@@ -754,19 +785,19 @@ export default function LearnNormally({
           {activeDetailTab === 'evidence' && (
             <div className="space-y-8 animate-fadeIn">
               
-              <div className="border-b border-[#E2DDD5] pb-4 space-y-1">
+              <div className="border-b border-[#E5DFD5] pb-4 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#C2592B] font-bold">
-                    Admissible Evidence Portfolio
+                  <span className="text-xs font-semibold text-[#C2592B]">
+                    {t.evidenceLabel}
                   </span>
-                  <span className="font-mono text-xs font-bold text-[#1B365D] bg-[#EBF2FA] px-3 py-1 rounded border border-[#B8CEE8]">
-                    {checkedCount} of {checklist.length} items ready
+                  <span className="font-sans text-xs font-bold text-[#1B365D] bg-[#EBF2FA] px-3 py-1 rounded-md border border-[#B8CEE8] tabular-nums">
+                    {checkedCount} / {checklist.length} {t.evidenceReadySuffix}
                   </span>
                 </div>
                 <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#111827]">
-                  Preserve Critical Evidence Before Filing
+                  {t.evidenceTitle}
                 </h2>
-                <p className="max-w-2xl text-sm text-[#4B5563] leading-relaxed">
+                <p className="max-w-2xl text-[15px] text-[#4B5563] leading-relaxed">
                   Under the Bharatiya Sakshya Adhiniyam (BSA 2023), early preservation of contemporaneous records ensures strong legal admissibility before inquiry committees and courts.
                 </p>
               </div>
@@ -843,13 +874,13 @@ export default function LearnNormally({
           {activeDetailTab === 'complaint' && (
             <div className="space-y-8 animate-fadeIn">
               
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2DDD5] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5DFD5] pb-4">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#C2592B] font-bold block mb-1">
-                    Ready-To-File Official Templates
+                  <span className="text-xs font-semibold text-[#C2592B] block mb-1">
+                    {t.complaintLabel}
                   </span>
                   <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#111827]">
-                    Jurisdiction-Aware Complaint & RTI Application
+                    {t.complaintTitle}
                   </h2>
                 </div>
 
@@ -873,18 +904,18 @@ export default function LearnNormally({
               </div>
 
               {/* Document Selector Tabs */}
-              <div className="flex items-center gap-2 border-b border-[#E2DDD5] pb-3">
+              <div className="flex items-center gap-2 border-b border-[#E5DFD5] pb-3">
                 <button
                   type="button"
                   onClick={() => setActiveDraftDoc('complaint')}
                   className={`px-4 py-2 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
                     activeDraftDoc === 'complaint'
                       ? 'bg-[#1B365D] text-white shadow-xs'
-                      : 'bg-[#FAF8F5] text-[#4B5563] hover:text-[#111827]'
+                      : 'bg-white border border-[#E5DFD5] text-[#4B5563] hover:text-[#111827]'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>1. Formal Grievance / Zero FIR (BNSS 173)</span>
+                  <span>{t.tabComplaintDraft}</span>
                 </button>
 
                 <button
@@ -893,16 +924,16 @@ export default function LearnNormally({
                   className={`px-4 py-2 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
                     activeDraftDoc === 'rti'
                       ? 'bg-[#1B365D] text-white shadow-xs'
-                      : 'bg-[#FAF8F5] text-[#4B5563] hover:text-[#111827]'
+                      : 'bg-white border border-[#E5DFD5] text-[#4B5563] hover:text-[#111827]'
                   }`}
                 >
                   <FileCheck className="w-3.5 h-3.5" />
-                  <span>2. RTI Act 2005 Follow-Up Application</span>
+                  <span>{t.tabRtiDraft}</span>
                 </button>
               </div>
 
               {/* Action Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAF8F5] p-3.5 rounded-lg border border-[#E2DDD5]">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-[#E5DFD5]">
                 <div className="text-xs text-[#6B7280]">
                   Addressed Authority: <strong className="text-[#111827]">{selectedJurisdiction.policeHQ}</strong>
                 </div>
@@ -913,15 +944,15 @@ export default function LearnNormally({
                     className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B365D] hover:bg-[#132845] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-xs"
                   >
                     {copiedDoc === activeDraftDoc ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedDoc === activeDraftDoc ? 'Copied to Clipboard!' : 'Copy Draft'}</span>
+                    <span>{copiedDoc === activeDraftDoc ? t.copiedSuccess : t.copyDraft}</span>
                   </button>
 
                   <button
                     onClick={handlePrint}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-[#FAF8F5] text-[#111827] border border-[#DFD9CE] text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FAF8F5] hover:bg-white text-[#111827] border border-[#E5DFD5] text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
-                    <span>Save as PDF / Print</span>
+                    <span>{t.printPdf}</span>
                   </button>
                 </div>
               </div>

@@ -15,6 +15,214 @@
  */
 
 export const LEGAL_DOMAINS = {
+  domestic_violence: {
+    id: 'domestic_violence',
+    domainName: 'Domestic Violence, Cruelty & Matrimonial Harassment',
+    title: 'Protection from Domestic Violence & Matrimonial Abuse',
+    badge: 'PWDVA 2005 & BNS Sec. 85',
+    summary: 'Comprehensive legal protections under the Protection of Women from Domestic Violence Act (PWDVA) 2005, Section 85 of Bharatiya Nyaya Sanhita (BNS 2023 - Cruelty by Husband or Relatives of Husband), Section 173 BNSS Zero FIR, and Dowry Prohibition Act. Victims are entitled to protection orders, residence orders, monetary relief, and custody orders through Protection Officers and Magistrates.',
+    keywords: [
+      'domestic violence', 'domestic abuse', 'husband', 'in-laws', 'in laws', 
+      'dowry', 'marital', 'spouse', 'wife beating', 'cruelty by husband', 
+      'beaten by husband', 'inlaws', 'taunted for dowry', 'saas', 'sasural', 'mother in law', 'father in law'
+    ],
+    constitutionalRights: [
+      {
+        id: 'art-21',
+        title: 'Article 21 — Right to Life, Dignity and Freedom from Cruelty',
+        type: 'Fundamental Right',
+        explanation: 'The Supreme Court in several landmark rulings held that right to live with human dignity strictly encompasses the right to be free from physical, emotional, and economic abuse within shared households.'
+      },
+      {
+        id: 'art-14',
+        title: 'Article 14 — Equality and Equal Protection of Laws',
+        type: 'Fundamental Right',
+        explanation: 'Guarantees equal protection and shields aggrieved spouses from arbitrary abandonment, economic deprivation, or coercive marital exploitation.'
+      },
+      {
+        id: 'art-15',
+        title: 'Article 15(3) — Special Constitutional Protections for Women',
+        type: 'Constitutional Standard',
+        explanation: 'Enables specialized affirmative legislation including PWDVA 2005 and designated protection infrastructure for women.'
+      }
+    ],
+    statutoryViolations: [
+      {
+        id: 'bns-85',
+        title: 'BNS 2023 Section 85 (Cruelty by Husband or Relatives of Husband)',
+        type: 'Criminal Law',
+        explanation: 'Punishes subjecting a woman to cruelty (conduct likely to drive to suicide, cause grave injury, or harassment regarding unlawful dowry demands) with imprisonment up to 3 years and fine (replaces IPC 498A).'
+      },
+      {
+        id: 'pwdva-2005',
+        title: 'Protection of Women from Domestic Violence Act (PWDVA), 2005',
+        type: 'Special Civil & Relief Legislation',
+        explanation: 'Provides swift civil remedies within 60 days: Protection Orders (Sec. 18), Residence Orders in shared household (Sec. 19), Monetary Relief & Maintenance (Sec. 20), and Custody Orders (Sec. 21).'
+      },
+      {
+        id: 'bns-84',
+        title: 'BNS 2023 Section 84 & 86 (Dowry Death & Unlawful Dowry Demand)',
+        type: 'Criminal Law',
+        explanation: 'Strict criminal consequences for demanding dowry or abetting harassment connected with demands for property or valuable security.'
+      },
+      {
+        id: 'bnss-173',
+        title: 'BNSS 2023 Section 173 (Mandatory Zero FIR & Woman Officer Mandate)',
+        type: 'Criminal Procedure',
+        explanation: 'Every police station is legally required to record information of cognizable cruelty or violence immediately; statements must be recorded by a woman officer.'
+      }
+    ],
+    authorities: [
+      {
+        name: 'Protection Officer (District Women & Child Development Department)',
+        role: 'Statutory PWDVA Authority',
+        action: 'Mandated under PWDVA to prepare Domestic Incident Report (DIR), facilitate shelter, legal aid, and move magistrate for emergency protection orders.'
+      },
+      {
+        name: 'Local Police Station (SHO) / Women’s Help Desk',
+        role: 'Immediate Law Enforcement',
+        action: 'Mandatory Zero FIR registration under BNS Sec. 85 and BNSS Sec. 173. Immediate dispatch and medical examination coordination.'
+      },
+      {
+        name: 'Women Helpline (181 / 1091) & Sakhi One Stop Centre',
+        role: '24x7 Emergency Rescue & Shelter',
+        action: 'Provides emergency rescue, medical aid, temporary shelter, psycho-social counseling, and legal assistance under one roof.'
+      },
+      {
+        name: 'Judicial Magistrate First Class (JMFC / Mahila Court)',
+        role: 'Judicial Forum',
+        action: 'Passes ex-parte emergency protection orders, restraining respondent from entering shared household or contacting the victim.'
+      }
+    ],
+    evidenceChecklist: [
+      'Preserve photos/videos of physical injuries, damaged property, or Medico-Legal Examination (MLC) certificates from government hospital.',
+      'Export and backup all threatening WhatsApp chats, call recordings, emails, or dowry demand messages with date-time stamps under BSA Sec. 63.',
+      'Bank transaction statements, UPI transfers, or receipts demonstrating financial dowry transfers or complete economic deprivation.',
+      'Marriage certificate, wedding photos, and proof of residence in the shared household (utility bills, Aadhaar, rent agreement).',
+      'Names, addresses, and statements of neighbors, relatives, or domestic workers who witnessed abuse or heard altercations.'
+    ],
+    helplines: [
+      { name: 'Women Helpline (Domestic & Public Violence)', number: '181 / 1091', highlight: 'crimson' },
+      { name: 'National Emergency Response (Police)', number: '112', highlight: 'crimson' },
+      { name: 'National Commission for Women (NCW)', number: '7827170170', highlight: 'saffron' },
+      { name: 'NALSA Free Legal Aid Hotline', number: '15100', highlight: 'navy' }
+    ],
+    questConfig: {
+      id: 'domestic_violence',
+      shortLabel: 'Domestic Violence & PWDVA',
+      title: 'Family & Protection Desk: PWDVA & BNS Cruelty Protections',
+      subtitle: 'Protection Officer & Magistrate Chamber • PWDVA 2005 / BNS Sec. 85',
+      environment: 'govt',
+      protagonist: {
+        name: 'Sunita Sharma',
+        role: 'Aggrieved Woman / Complainant',
+        variant: 'citizen_female'
+      },
+      antagonist: {
+        name: 'Hostile In-Laws / Abusive Spouse',
+        role: 'Respondent Asserting Unilateral Power',
+        variant: 'police_officer'
+      },
+      statutesSummary: ['PWDVA 2005 (Protection Orders)', 'BNS 2023 Sec. 85 (Cruelty by Relatives)', 'BNSS Sec. 173 (Zero FIR by Woman Officer)', 'Article 21 (Dignity)']
+    }
+  },
+
+  residential_harassment: {
+    id: 'residential_harassment',
+    domainName: 'Residential Harassment, Watchman Coercion & Housing Rights',
+    title: 'Residential Harassment & Criminal Intimidation by Security / Staff',
+    badge: 'BNS Sec. 351, 126 & BNSS Sec. 173',
+    summary: 'Strict protections against residential harassment, wrongful restraint, stalking, and criminal intimidation by building watchmen, security guards, neighbors, or housing society staff. Private guards and managing committees possess zero legal immunity to intimidate residents, deny legitimate access to shared amenities, or obstruct peaceful dwelling.',
+    keywords: [
+      'watchman', 'guard', 'security', 'building', 'society', 
+      'apartment', 'neighbor', 'neighbour', 'flat'
+    ],
+    constitutionalRights: [
+      {
+        id: 'art-21',
+        title: 'Article 21 — Right to Life, Peaceful Dwelling & Personal Liberty',
+        type: 'Fundamental Right',
+        explanation: 'Guarantees freedom from harassment, intimidation, stalking, or unlawful restraint inside or around one\'s residence.'
+      },
+      {
+        id: 'art-14',
+        title: 'Article 14 — Equality and Protection Against Arbitrary Power',
+        type: 'Fundamental Right',
+        explanation: 'Prohibits arbitrary coercion, bias, or abuse of position by private housing staff or managing committees.'
+      }
+    ],
+    statutoryViolations: [
+      {
+        id: 'bns-351',
+        title: 'BNS 2023 Section 351 (Criminal Intimidation)',
+        type: 'Criminal Law',
+        explanation: 'Threatening any person with injury to their person, reputation, or property is punishable with imprisonment up to 2 years.'
+      },
+      {
+        id: 'bns-126',
+        title: 'BNS 2023 Section 126 (Wrongful Restraint)',
+        type: 'Criminal Law',
+        explanation: 'Obstructing any person from proceeding in any direction they have a right to proceed (e.g. blocking society gates, elevators, or parking).'
+      },
+      {
+        id: 'bns-78',
+        title: 'BNS 2023 Section 78 & 79 (Stalking & Word/Gesture Outraging Modesty)',
+        type: 'Special Criminal Law',
+        explanation: 'Covers predatory surveillance, inappropriate remarks, or lewd gestures towards residents.'
+      },
+      {
+        id: 'bnss-173',
+        title: 'BNSS 2023 Section 173 (Mandatory Zero FIR)',
+        type: 'Criminal Procedure',
+        explanation: 'Police cannot refuse an FIR or dismiss residential threats as a "private dispute".'
+      }
+    ],
+    authorities: [
+      {
+        name: 'Local Police Station (SHO) / Patrol Beat Officer',
+        role: 'Immediate Law Enforcement',
+        action: 'Submit formal complaint under BNS Sec. 351 & 126 for FIR or immediate police intervention.'
+      },
+      {
+        name: 'Housing Society Managing Committee / Secretary',
+        role: 'Internal Housing Authority',
+        action: 'Serve written grievance demanding immediate removal/suspension of security personnel and preservation of society DVR.'
+      },
+      {
+        name: 'Women Helpline 181 / National Emergency 112',
+        role: '24x7 Emergency Assistance',
+        action: 'Call 112 for immediate police patrol dispatch if feeling unsafe or threatened.'
+      },
+      {
+        name: 'Registrar of Co-operative Housing Societies',
+        role: 'Regulatory Oversight',
+        action: 'Escalate if the society committee protects errant staff or refuses to act.'
+      }
+    ],
+    evidenceChecklist: [
+      'Request written preservation of building / gate CCTV footage before 7–15 day DVR loop overwrites.',
+      'Record date, exact timestamp, and gate/wing location of every encounter or threatening interaction.',
+      'Keep unedited audio or video recordings made on your smartphone documenting abusive conduct.',
+      'Collect statements or contact details of neighboring residents or domestic staff who witnessed the conduct.',
+      'Copy of formal written complaint served to the Society Managing Committee with delivery acknowledgment.'
+    ],
+    helplines: [
+      { name: 'National Emergency Response (Police)', number: '112', highlight: 'crimson' },
+      { name: 'Women Helpline (Domestic & Public Violence)', number: '181 / 1091', highlight: 'crimson' },
+      { name: 'NALSA Free Legal Aid Hotline', number: '15100', highlight: 'navy' }
+    ],
+    questConfig: {
+      id: 'residential_harassment',
+      shortLabel: 'Residential Harassment',
+      title: 'Building Entrance: Watchman Harassment & Intimidation',
+      subtitle: 'Residential Gate & Police Desk • BNS Sec. 351 / BNSS Sec. 173',
+      environment: 'police',
+      protagonist: { name: 'Resident / Complainant', role: 'Apartment Resident', variant: 'citizen_female' },
+      antagonist: { name: 'Security Guard / Defaulting Staff', role: 'Building Watchman', variant: 'police_officer' },
+      statutesSummary: ['BNS Sec. 351 (Criminal Intimidation)', 'BNS Sec. 126 (Wrongful Restraint)', 'BNSS Sec. 173 (Zero FIR)', 'Article 21 (Dignity)']
+    }
+  },
+
   theft_property: {
     id: 'theft_property',
     domainName: 'Theft, Stolen Property & Burglary',
@@ -1366,7 +1574,11 @@ export function analyzeSituation(inputText = '', selectedCategory = null) {
   }
 
   // Priority Domain Matching using Weighted Scoring
+  // domestic_violence & residential_harassment are first so their high-signal keywords
+  // always win before the generic assault/harassment scorer fires.
   const domainOrder = [
+    'domestic_violence',
+    'residential_harassment',
     'theft_property',
     'sexual_assault_harassment',
     'cybercrime_extortion',
@@ -1384,12 +1596,18 @@ export function analyzeSituation(inputText = '', selectedCategory = null) {
 
   for (const domainKey of domainOrder) {
     const domain = LEGAL_DOMAINS[domainKey];
+    if (!domain) continue; // guard: skip if key not defined
     let score = 0;
 
     for (const kw of domain.keywords) {
       if (textLower.includes(kw)) {
         const isMulti = kw.includes(' ');
-        const isHighSignal = ['theft', 'stolen', 'robbery', 'rape', 'assault', 'bribe', 'cyber', 'extort', 'fir', 'admit card', 'caste', 'salary', 'ragging'].includes(kw);
+        const isHighSignal = [
+          'theft', 'stolen', 'robbery', 'rape', 'assault', 'bribe', 'cyber',
+          'extort', 'fir', 'admit card', 'caste', 'salary', 'ragging',
+          'domestic violence', 'dowry', 'husband', 'watchman', 'guard',
+          'building', 'society', 'in-laws'
+        ].includes(kw);
         score += isHighSignal ? 4 : (isMulti ? 3 : 1);
       }
     }
@@ -1400,25 +1618,14 @@ export function analyzeSituation(inputText = '', selectedCategory = null) {
     }
   }
 
-  // Fallback if score was 0: Default to general civic/criminal grievance (BNSS 173 & RTI Act)
-  // NEVER default blindly to discrimination or ragging!
+  // Fallback: when cleanText has content but no domain keyword matched,
+  // use the local tailored assessment — NEVER fall back to selectedCategory
+  // (which could be "College Ragging" for a completely unrelated custom query).
   if (!bestMatch || highestScore === 0) {
-    const catId = selectedCategory?.id;
-    if (catId && LEGAL_DOMAINS[catId]) {
-      bestMatch = LEGAL_DOMAINS[catId];
-    } else if (catId === 'police_misconduct') {
-      bestMatch = LEGAL_DOMAINS.police_misconduct;
-    } else if (catId === 'threats_intimidation') {
-      bestMatch = LEGAL_DOMAINS.cybercrime_extortion;
-    } else if (catId === 'college_staff_misuse') {
-      bestMatch = LEGAL_DOMAINS.academic_misconduct;
-    } else if (catId === 'workplace_bullying') {
-      bestMatch = LEGAL_DOMAINS.workplace_wage_disputes;
-    } else if (catId === 'college_ragging') {
-      bestMatch = LEGAL_DOMAINS.college_ragging;
-    } else {
-      bestMatch = LEGAL_DOMAINS.general_civic_grievance;
+    if (cleanText.length >= 3) {
+      return generateLocalTailoredAssessment(cleanText, 'Maharashtra');
     }
+    bestMatch = LEGAL_DOMAINS.general_civic_grievance;
   }
 
   // Return a cloned, dynamic instance tailored to user's factual text
