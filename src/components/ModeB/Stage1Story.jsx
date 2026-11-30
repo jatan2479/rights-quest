@@ -70,29 +70,31 @@ export default function Stage1Story({
   };
 
   return (
-    <div className="relative w-full h-full flex-1 overflow-hidden">
+    <div className="relative w-full h-full flex-1 flex flex-col md:block overflow-hidden">
       {/* 2.5D Architectural Scene with Hotspots & Smooth Clue Zoom */}
-      <IllustratedEnvironment
-        environment={environment}
-        speakerFocus={activeLine.speaker === 'protagonist' ? 'left' : 'right'}
-        zoomHotspot={activeZoomClue}
-        hotspots={hotspots}
-        discoveredIds={discoveredClues}
-        onHotspotClick={handleClueClick}
-      >
-        <CharacterPortrait
-          variant={protagonist.variant}
-          side="left"
-          mood={allCluesFound ? 'determined' : activeLine.speaker === 'protagonist' ? activeLine.mood : 'concerned'}
-          isSpeaking={activeLine.speaker === 'protagonist'}
-        />
-        <CharacterPortrait
-          variant={antagonist.variant}
-          side="right"
-          mood={activeLine.speaker === 'antagonist' ? 'stern' : 'neutral'}
-          isSpeaking={activeLine.speaker === 'antagonist'}
-        />
-      </IllustratedEnvironment>
+      <div className="w-full h-[40vh] max-h-[42vh] md:h-full md:max-h-none relative shrink-0">
+        <IllustratedEnvironment
+          environment={environment}
+          speakerFocus={activeLine.speaker === 'protagonist' ? 'left' : 'right'}
+          zoomHotspot={activeZoomClue}
+          hotspots={hotspots}
+          discoveredIds={discoveredClues}
+          onHotspotClick={handleClueClick}
+        >
+          <CharacterPortrait
+            variant={protagonist.variant}
+            side="left"
+            mood={allCluesFound ? 'determined' : activeLine.speaker === 'protagonist' ? activeLine.mood : 'concerned'}
+            isSpeaking={activeLine.speaker === 'protagonist'}
+          />
+          <CharacterPortrait
+            variant={antagonist.variant}
+            side="right"
+            mood={activeLine.speaker === 'antagonist' ? 'stern' : 'neutral'}
+            isSpeaking={activeLine.speaker === 'antagonist'}
+          />
+        </IllustratedEnvironment>
+      </div>
 
       {/* Top-Left Scene Location & Evidence Counter Badge */}
       <div className="absolute top-3 left-3 sm:top-4 sm:left-6 z-20 flex flex-wrap items-center gap-2 pointer-events-none">

@@ -39,14 +39,14 @@ export const QUEST_PRESETS = {
           name: 'Senior Vikram',
           role: 'Final-Year Hostel Enforcer',
           mood: 'stern',
-          text: '"Lock the corridor bolt. All freshers stay in Room 304 until you hand over your phone passcodes and sign this blank hostel consent slip. Nobody from outside will help you."'
+          text: '"Bolt the door. All freshers stay put in Room 304 until every one of you hands over your phone passcode and signs this consent slip. Try shouting for help—see what happens."'
         },
         {
           speaker: 'protagonist',
           name: 'Aarav Sharma (You)',
           role: '1st-Year Engineering Student',
           mood: 'concerned',
-          text: 'My heart is racing, but panic won\'t protect me—facts will. Before reacting, I need to inspect 3 pieces of evidence visible right here in this hostel corridor.'
+          text: 'My heart is pounding—but losing my head won\'t help here. I need to quickly note three pieces of evidence I can already see in this corridor, before anyone notices.'
         }
       ],
       hotspots: [
@@ -87,7 +87,7 @@ export const QUEST_PRESETS = {
           citationId: 'bnss-173'
         }
       ],
-      readyLine: 'All 3 material facts documented cleanly. Now I am ready to confront Vikram\'s intimidation with constitutional shields.'
+      readyLine: 'Good — I\'ve noted all three facts. The WhatsApp threat, the anti-ragging notice, and Room 304 as the locked venue. Now let\'s face Vikram with the law on our side.'
     },
     stage2: {
       rounds: [
@@ -301,14 +301,14 @@ export const QUEST_PRESETS = {
           name: 'Sub-Inspector Tiwari',
           role: 'Station Duty Officer',
           mood: 'stern',
-          text: '"Keep your bike keys on the counter and unlock your phone gallery right now. Besides, this assault happened across Sector 9—it is not my thana\'s jurisdiction. Leave before I lock you up under obstruction!"'
+          text: '"Put your bike keys on the counter and unlock your phone right now. Anyway, that assault was in Sector 9—totally out of my thana\'s area. I suggest you leave quietly before I book you for obstruction."'
         },
         {
           speaker: 'protagonist',
           name: 'Rohan Deshmukh (You)',
           role: 'Citizen / Complainant',
           mood: 'concerned',
-          text: 'Raising my voice here could invite fabricated obstruction charges. Instead, I must quietly observe and document 3 critical facts right around this Thana counter.'
+          text: 'Getting angry here would only give him an excuse to detain me. I need to stay calm and quietly note three things—the CCTV position, the GD register, and his name badge—before I say another word.'
         }
       ],
       hotspots: [
@@ -349,7 +349,7 @@ export const QUEST_PRESETS = {
           citationId: 'art-22'
         }
       ],
-      readyLine: 'Station CCTV position, refusal timestamp, and officer badge details recorded. Ready to stand my constitutional ground.'
+      readyLine: 'Right. I\'ve noted the CCTV position, the closed diary, and SI Tiwari\'s nameplate. Now I know exactly what this officer is obligated to do—and I\'m ready to tell him.'
     },
     stage2: {
       rounds: [
@@ -563,14 +563,14 @@ export const QUEST_PRESETS = {
           name: 'Dean Kulkarni',
           role: 'Dean of Examinations & Accounts',
           mood: 'stern',
-          text: '"Final semester exams start tomorrow at 9 AM. Pay our unlisted ₹15,000 \'building corpus levy\' in cash at Window 2 today, or neither your exam admit card nor your original 12th marksheet leaves my safe!"'
+          text: '"Your exams are at 9 AM tomorrow. Unless you deposit ₹15,000 as a building corpus levy in cash at Window 2 today, your hall ticket stays in my drawer—and so does your original 12th marksheet."'
         },
         {
           speaker: 'protagonist',
           name: 'Meera Nair (You)',
           role: 'Final-Year Student',
           mood: 'concerned',
-          text: 'Every scheduled tuition rupee is already paid! Before challenging this arbitrary withholding, let me examine 3 key records right inside this admin chamber.'
+          text: 'Every single rupee of my tuition is already cleared! Before I let them bully me out of writing my exam, let me check the records right here in this room.'
         }
       ],
       hotspots: [
@@ -611,7 +611,7 @@ export const QUEST_PRESETS = {
           citationId: 'bsa-61'
         }
       ],
-      readyLine: 'Zero-dues fee receipt, UGC mandate page, and unofficial levy demand verified. Time to challenge Dean Kulkarni!'
+      readyLine: 'All three proofs in hand: the zero-dues receipt, the UGC notification, and their unofficial cash demand slip. Time to face Dean Kulkarni.'
     },
     stage2: {
       rounds: [
@@ -825,14 +825,14 @@ export const QUEST_PRESETS = {
           name: 'Clerk Mishra',
           role: 'Window #4 Revenue Staff',
           mood: 'stern',
-          text: '"Your trade license file has \'technical objections\'. It won\'t move out of that dusty almirah this year unless you leave a ₹5,000 \'processing charge\' with my assistant outside the gate!"'
+          text: '"Look madam, your trade license has \'technical issues\'. It\'s going to sit in that cupboard indefinitely unless you settle a ₹5,000 \'handling fee\' with my boy waiting outside the gate."'
         },
         {
           speaker: 'protagonist',
           name: 'Sunita Verma (You)',
           role: 'Business Owner / Applicant',
           mood: 'concerned',
-          text: 'Paying cash under the table is illegal and never stops future demands. Let me inspect 3 key official records right here at Window #4 before I respond.'
+          text: 'Paying bribes only invites worse demands later. Let me calmly gather three facts right here at this counter before I say another word.'
         }
       ],
       hotspots: [
@@ -873,7 +873,7 @@ export const QUEST_PRESETS = {
           citationId: 'pca-sec-7'
         }
       ],
-      readyLine: 'Application receipt date, 15-day SLA breach, and counter specifics recorded. Time to confront corruption with law.'
+      readyLine: 'I have the stamped receipt, the 15-day charter SLA, and his agent\'s bribe demand noted. Now let\'s answer Clerk Mishra with the law.'
     },
     stage2: {
       rounds: [

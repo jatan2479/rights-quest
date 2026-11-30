@@ -164,7 +164,7 @@ export default function QuestGame({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 w-screen h-screen bg-[#FAF8F5] text-[#1F2937] flex flex-col overflow-hidden select-none font-sans">
+    <div className="fixed inset-0 z-50 w-screen min-h-screen bg-[#FAF8F5] text-[#1F2937] flex flex-col overflow-y-auto md:overflow-hidden select-none font-sans">
       {/* =====================================================================
           WARM ARCHIVAL EDITORIAL HUD BAR
           ===================================================================== */}
@@ -368,7 +368,7 @@ export default function QuestGame({
       {/* =====================================================================
           CENTER FULL-HEIGHT GAME STAGE VIEWPORT
           ===================================================================== */}
-      <main className="flex-1 relative flex flex-col overflow-hidden">
+      <main className="flex-1 relative flex flex-col overflow-y-auto md:overflow-hidden">
         {currentStage === 1 && (
           <Stage1Story
             scenario={scenario}

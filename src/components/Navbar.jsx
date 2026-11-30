@@ -7,19 +7,19 @@ export default function Navbar({ onNavigate, currentView, onOpenEmergency }) {
 
   return (
     <header className="bg-white border-b border-[#E5DFD5]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 md:h-16 gap-2">
 
           {/* Wordmark */}
           <div
             onClick={() => onNavigate('home')}
-            className="flex items-center gap-3 cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer group shrink-0"
           >
-            <div className="w-8 h-8 bg-[#1B365D] flex items-center justify-center rounded-md group-hover:bg-[#132845] transition-colors">
-              <Shield className="w-4 h-4 text-[#FAF8F5]" />
+            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-[#1B365D] flex items-center justify-center rounded-md group-hover:bg-[#132845] transition-colors">
+              <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FAF8F5]" />
             </div>
             <div>
-              <span className="font-editorial text-lg font-bold tracking-tight text-[#111827]">
+              <span className="font-editorial text-base sm:text-lg font-bold tracking-tight text-[#111827]">
                 RIGHTS QUEST
               </span>
               <span className="hidden lg:inline ml-2.5 text-xs text-[#6B7280] font-medium">
@@ -65,7 +65,7 @@ export default function Navbar({ onNavigate, currentView, onOpenEmergency }) {
           </nav>
 
           {/* Right: 3-Language Switcher (EN | हिंदी | मराठी) + Emergency */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <div
               className="inline-flex items-center bg-[#FAF8F5] border border-[#E5DFD5] rounded-lg p-0.5"
               role="group"
@@ -83,7 +83,7 @@ export default function Navbar({ onNavigate, currentView, onOpenEmergency }) {
                     key={item.code}
                     type="button"
                     onClick={() => setLanguage(item.code)}
-                    className={`px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                    className={`px-1.5 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
                       isActive
                         ? 'bg-[#1B365D] text-white shadow-xs'
                         : 'text-[#4B5563] hover:text-[#111827] hover:bg-white/60'
@@ -97,7 +97,7 @@ export default function Navbar({ onNavigate, currentView, onOpenEmergency }) {
 
             <button
               onClick={onOpenEmergency}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-bold rounded-lg transition-colors active:scale-95 cursor-pointer"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[11px] sm:text-xs font-bold rounded-lg transition-colors active:scale-95 cursor-pointer shrink-0"
               title={t.emergencyTitle}
             >
               <PhoneCall className="w-3.5 h-3.5 shrink-0" />

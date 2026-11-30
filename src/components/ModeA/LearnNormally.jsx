@@ -497,7 +497,7 @@ export default function LearnNormally({
           )}
 
           {/* ── 4-TAB HORIZONTAL ACTION WORKSPACE ── */}
-          <div className="border-b border-[#E5DFD5] flex flex-wrap sm:flex-nowrap gap-1 sm:gap-2">
+          <div className="border-b border-[#E5DFD5] flex overflow-x-auto flex-nowrap gap-1 sm:gap-2 pb-px scrollbar-none">
             {[
               { id: 'rights_laws', label: t.tabRightsLaws, icon: Scale },
               { id: 'authorities', label: t.tabAuthorities, icon: Shield },
@@ -512,7 +512,7 @@ export default function LearnNormally({
                   onClick={() => {
                     setActiveDetailTab(tab.id);
                   }}
-                  className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold transition-all border-b-2 -mb-px whitespace-nowrap cursor-pointer rounded-t-lg ${
+                  className={`flex items-center gap-2 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-bold transition-all border-b-2 -mb-px whitespace-nowrap cursor-pointer rounded-t-lg shrink-0 ${
                     isActive
                       ? 'border-[#1B365D] text-[#1B365D] bg-white shadow-xs'
                       : 'border-transparent text-[#6B7280] hover:text-[#111827] hover:border-[#E5DFD5]'
@@ -958,8 +958,8 @@ export default function LearnNormally({
               </div>
 
               {/* High-Contrast Paper Document Preview */}
-              <div className="bg-white border border-[#E2DDD5] rounded-xl p-6 sm:p-8 shadow-sm">
-                <pre className="text-xs font-mono text-[#111827] whitespace-pre-wrap leading-relaxed max-h-96 overflow-y-auto">
+              <div className="bg-white border border-[#E2DDD5] rounded-xl p-4 sm:p-8 shadow-sm overflow-hidden">
+                <pre className="text-xs font-mono text-[#111827] whitespace-pre-wrap break-words leading-relaxed max-h-96 overflow-y-auto">
                   {activeDraftDoc === 'complaint' ? complaintDraft : rtiDraft}
                 </pre>
               </div>

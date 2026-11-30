@@ -36,7 +36,7 @@ export default function Footer({ isHomePage = false }) {
                 {helplines.map((item, idx) => (
                   <div
                     key={idx}
-                    className="py-3.5 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6 hover:bg-[#FAF8F5] transition-colors"
+                    className="py-3.5 px-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-4 hover:bg-[#FAF8F5] transition-colors"
                   >
                     <span className="text-[15px] font-semibold text-[#111827] sm:w-1/3">
                       {item.title}
@@ -79,7 +79,7 @@ export default function Footer({ isHomePage = false }) {
                 {portals.map((portal, idx) => (
                   <div
                     key={idx}
-                    className="py-4 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6 hover:bg-[#FAF8F5] transition-colors group"
+                    className="py-4 px-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-4 hover:bg-[#FAF8F5] transition-colors group"
                   >
                     <div className="sm:flex-1">
                       <span className="font-semibold text-[15px] text-[#111827] group-hover:text-[#1B365D] transition-colors">

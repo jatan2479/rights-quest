@@ -71,7 +71,7 @@ export default function VisualNovelDialogueBox({
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.25 }}
-      className="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-6 sm:right-6 z-30 pointer-events-auto"
+      className="relative md:absolute bottom-0 md:bottom-5 left-0 right-0 md:left-6 md:right-6 z-30 pointer-events-auto p-3 sm:p-0"
     >
       <div className="max-w-5xl mx-auto">
         {/* Warm Elevated Pure-White Narrative Dialogue Box */}
@@ -186,7 +186,7 @@ export default function VisualNovelDialogueBox({
                     type="button"
                     onClick={choice.onClick}
                     disabled={choice.disabled}
-                    className={`px-4 py-2 rounded-md text-xs sm:text-[13px] font-sans transition-all active:scale-[0.99] disabled:opacity-45 disabled:pointer-events-none flex items-center gap-2 text-left cursor-pointer ${btnStyle}`}
+                    className={`px-4 py-2.5 rounded-md text-xs sm:text-[13px] font-sans min-h-[44px] transition-all active:scale-[0.99] disabled:opacity-45 disabled:pointer-events-none flex items-center gap-2 text-left cursor-pointer ${btnStyle}`}
                   >
                     {isObjection && <ShieldAlert className="w-3.5 h-3.5 shrink-0 text-white" />}
                     {isDanger && <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#991B1B]" />}

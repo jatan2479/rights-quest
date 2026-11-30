@@ -107,7 +107,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#111827] flex flex-col selection:bg-[#1B365D] selection:text-white">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#111827] flex flex-col selection:bg-[#1B365D] selection:text-white overflow-x-hidden">
 
       {/* Sticky header - Hidden when inside The Rights Quest for true 100% immersive theater mode */}
       {currentView !== 'mode_b' && (
